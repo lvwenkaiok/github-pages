@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H.A.R.N.E.S.S. · 企业级 Agent 控制中枢</title>
+<style>
+:root{--bg:#f4f8ef;--ink:#20352b;--muted:#829188;--green:#35a66d;--mint:#dff5e7;--yellow:#f5ca55;--orange:#f49a55;--red:#e76d5f;--line:#dce8dc;--glass:#ffffffd9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 8%,#fff2c9 0,transparent 28%),radial-gradient(ellipse at 90% 12%,#d8f5e3 0,transparent 32%),var(--bg);font:14px/1.4 Inter,"Microsoft YaHei",sans-serif;color:var(--ink);overflow-x:hidden}
+button{font:inherit;cursor:pointer}.shell{max-width:1500px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:15px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#b8e76b,#31a66d);display:grid;place-items:center;color:#fff;font-size:23px;box-shadow:0 8px 20px #39a96b40}.kicker{font-size:10px;letter-spacing:.19em;color:#38996a;font-weight:900}.brand h1{font-size:23px;margin:2px 0 0;letter-spacing:-.04em}.topright{display:flex;gap:8px;align-items:center}.chip{border:1px solid var(--line);background:#ffffffb8;border-radius:30px;padding:7px 11px;font-size:11px;color:#607067}.chip b{color:#27965e}.live{width:7px;height:7px;background:#39b875;border-radius:50%;display:inline-block;margin-right:5px;box-shadow:0 0 0 4px #39b87520}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px}.mainboard,.side{background:#ffffffa8;border:1px solid #e0eade;border-radius:22px;box-shadow:0 16px 45px #31553b10;backdrop-filter:blur(16px)}.mainboard{padding:16px;position:relative;overflow:hidden}.boardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.boardhead h2{font-size:13px;margin:0}.boardhead small{font-size:10px;color:var(--muted)}.scene{position:relative;min-height:625px;border-radius:18px;background:linear-gradient(145deg,#f7fcf6,#edf7ed);border:1px solid #e1eee1;overflow:hidden;padding:12px}
+.gridglow{position:absolute;inset:0;background-image:radial-gradient(#c8ddca 1px,transparent 1px);background-size:23px 23px;opacity:.4;pointer-events:none}
+.zone{position:relative;border:1px dashed #c8d9ca;border-radius:15px;padding:10px;margin-bottom:9px;background:#ffffff88}
+.zonecap{font-size:9px;letter-spacing:.14em;font-weight:900;color:#87988d;margin:0 0 8px 2px}
+.nodegrid{display:grid;gap:8px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.node{position:relative;min-height:69px;border:1px solid #dce8dd;background:#fff;border-radius:13px;padding:10px 9px;display:flex;gap:8px;align-items:center;transition:.3s;z-index:2}
+.node .ico{width:31px;height:31px;border-radius:10px;background:#eff7ef;display:grid;place-items:center;font-size:17px;flex:none}.node b{font-size:11px;display:block}.node small{font-size:9px;color:#91a096;display:block;margin-top:3px}.node.active{border:2px solid var(--green);background:#f0fff5;box-shadow:0 0 0 4px #36a96c20,0 8px 18px #35a66d20;transform:translateY(-2px)}.node.active .ico{background:#d8f5e3}.node.done{border-color:#9ad5ad;background:#f5fff7}.node.warn{border-color:#efc45e;background:#fff9e9}.node.fail{border-color:#e99b91;background:#fff2ef}
+.agentcore{display:flex;justify-content:center;align-items:center;gap:16px;padding:8px 0 10px;position:relative}.core{width:142px;height:112px;border-radius:30px;background:linear-gradient(145deg,#d8f4a1,#48b77a);box-shadow:0 12px 26px #36a66b30,inset 0 2px 0 #ffffffa8;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;position:relative;border:2px solid #ffffffa8;transition:.35s}.core:before{content:"";position:absolute;inset:-8px;border:1px solid #72c58e;border-radius:36px;opacity:.6;animation:pulse 3s infinite}.core .robot{font-size:32px}.core b{font-size:13px}.core small{font-size:9px;opacity:.9}.core.think{transform:scale(1.04);filter:saturate(1.2)}@keyframes pulse{50%{transform:scale(1.06);opacity:.1}}
+.orbit{display:flex;flex-direction:column;gap:8px}.orbit .node{min-width:125px;min-height:48px;padding:7px}.orbit .ico{width:26px;height:26px;font-size:14px}
+.arrows{height:24px;display:flex;align-items:center;justify-content:center;gap:12px;color:#8ca294;font-size:10px}.arrows .shaft{height:1px;width:90px;background:linear-gradient(90deg,transparent,#9cbaa3,transparent);position:relative}.arrows .shaft:after{content:"";position:absolute;right:25%;top:-3px;border:4px solid transparent;border-left-color:#79b88d;transform:translateX(100%)}
+.signal{position:absolute;width:9px;height:9px;border-radius:50%;background:#f4c54c;box-shadow:0 0 0 5px #f4c54c25;z-index:5;opacity:0;pointer-events:none}.signal.go{opacity:1;animation:travel 1.1s ease-in-out infinite alternate}@keyframes travel{from{transform:translateX(-28px) scale(.8)}to{transform:translateX(28px) scale(1.25)}}
+.bottomflow{display:flex;align-items:center;justify-content:center;gap:9px;padding:7px 0 1px;color:#7c9183;font-size:10px}.loop{padding:5px 10px;border-radius:20px;background:#fff1cb;color:#a8781d;border:1px solid #f0d88e;font-weight:800}
+.side{padding:15px;display:flex;flex-direction:column;gap:12px}.side h3{font-size:13px;margin:0}.controlbox{background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.btn{border:1px solid #dce8dd;background:#f9fcf8;border-radius:11px;padding:9px 8px;font-size:11px;font-weight:800;color:#4d6254}.btn.primary{background:#2fa36a;color:#fff;border-color:#2fa36a}.btn:disabled{opacity:.4;cursor:not-allowed}.progress{height:8px;background:#edf3eb;border-radius:9px;overflow:hidden;margin:8px 0}.progress i{height:100%;width:0;background:linear-gradient(90deg,#b8df55,#32a66b);display:block;border-radius:9px;transition:width .3s}.steptext{font-size:11px;color:#64766a;min-height:31px}.eventlog{height:210px;overflow:auto;display:flex;flex-direction:column;gap:7px;margin-top:9px}.event{display:flex;gap:7px;align-items:flex-start;font-size:10px;color:#68796e;animation:pop .25s}.event .stamp{color:#a0aea4;font-variant-numeric:tabular-nums;white-space:nowrap}.event .msg strong{color:#365c43}@keyframes pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}.gauge{background:#f4f9f2;border-radius:10px;padding:8px 5px;text-align:center}.gauge b{font-size:16px;display:block;color:#309765}.gauge small{font-size:9px;color:#849287}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:#85948a;font-size:9px;margin-top:9px}.legend i{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px}
+.footer{display:flex;justify-content:space-between;gap:12px;margin-top:12px;color:#8b9a90;font-size:10px;padding:0 4px}
+@media(max-width:950px){.stage{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .logbox{grid-column:1/-1}.scene{min-height:unset}}@media(max-width:650px){.shell{padding:12px}.top{align-items:flex-start;flex-direction:column}.metrics{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}.agentcore{gap:7px}.core{width:115px}.orbit .node{min-width:96px}.side{display:flex}.footer{flex-direction:column}}
+</style></head>
+<body><div class="shell">
+<header class="top"><div class="brand"><div class="logo">✳</div><div><div class="kicker">ENTERPRISE AI CONTROL PLANE</div><h1>Harness · Agent Runtime</h1></div></div><div class="topright"><span class="chip"><i class="live"></i>系统在线</span><span class="chip">演示任务 <b>PRJ-2048</b></span><span class="chip">安全等级 <b>企业级</b></span></div></header>
+<div class="stage"><main class="mainboard"><div class="boardhead"><h2>🧩 智能体运行拓扑 · 点击模块查看职责</h2><small>从“接收目标”到“验证交付”的闭环</small></div>
+<div class="scene"><div class="gridglow"></div>
+<section class="zone"><div class="zonecap">01 · GOAL & CONTEXT｜任务入口与上下文</div><div class="nodegrid g4">
+<div class="node" data-id="request"><div class="ico">🎯</div><div><b>用户目标</b><small>需求 / 约束 / 验收条件</small></div></div>
+<div class="node" data-id="context"><div class="ico">🧠</div><div><b>Context Engine</b><small>检索 / 组装 / 压缩</small></div></div>
+<div class="node" data-id="skills"><div class="ico">🧰</div><div><b>Skills Registry</b><small>专业流程 / 方法规范</small></div></div>
+<div class="node" data-id="memory"><div class="ico">🗂️</div><div><b>Memory</b><small>历史 / 经验 / 项目状态</small></div></div></div></section>
+<div class="arrows"><span class="shaft"></span>注入运行上下文<span class="shaft"></span></div>
+<section class="zone"><div class="zonecap">02 · AGENT & ORCHESTRATION｜智能体与任务协调</div><div class="agentcore">
+<div class="orbit"><div class="node" data-id="planner"><div class="ico">🧭</div><div><b>Planner</b><small>拆解目标 / 排定计划</small></div></div><div class="node" data-id="agents"><div class="ico">👥</div><div><b>Specialist Agents</b><small>专家分工 / 协作</small></div></div></div>
+<div class="core" id="core"><div class="robot">🤖</div><b>Agent</b><small>Reason · Act · Observe</small></div>
+<div class="orbit"><div class="node" data-id="router"><div class="ico">🔀</div><div><b>Orchestrator</b><small>路由 / 并行 / 汇总</small></div></div><div class="node" data-id="state"><div class="ico">📍</div><div><b>State Manager</b><small>状态 / 检查点 / 恢复</small></div></div></div>
+</div></section>
+<div class="arrows"><span class="shaft"></span>提出动作 → 策略检查 → 执行<span class="shaft"></span></div>
+<section class="zone"><div class="zonecap">03 · CONTROL & EXECUTION｜权限控制与工具执行</div><div class="nodegrid g4">
+<div class="node" data-id="policy"><div class="ico">🛡️</div><div><b>Policy Engine</b><small>权限 / 风险 / 人工审批</small></div></div>
+<div class="node" data-id="tools"><div class="ico">🔧</div><div><b>Tool Runtime</b><small>API / Shell / DB / MCP</small></div></div>
+<div class="node" data-id="sandbox"><div class="ico">📦</div><div><b>Sandbox</b><small>容器 / 文件 / 网络隔离</small></div></div>
+<div class="node" data-id="events"><div class="ico">📡</div><div><b>Observation</b><small>结果 / 日志 / 错误回传</small></div></div></div></section>
+<div class="arrows"><span class="shaft"></span>产出物进入质量闸门<span class="shaft"></span></div>
+<section class="zone"><div class="zonecap">04 · ASSURANCE & DELIVERY｜质量验证与交付</div><div class="nodegrid g3">
+<div class="node" data-id="evaluator"><div class="ico">🔍</div><div><b>Evaluator</b><small>目标符合度 / 完整性 / 质量</small></div></div>
+<div class="node" data-id="verifier"><div class="ico">🧪</div><div><b>Verifiers</b><small>测试 / 规则 / 安全扫描</small></div></div>
+<div class="node" data-id="delivery"><div class="ico">🚀</div><div><b>Delivery</b><small>交付物 / 报告 / 证据链</small></div></div></div></section>
+<div class="bottomflow"><span>质量未达标</span><span class="loop">↻ 修正 → 再执行</span><span>通过验收 → 完成交付 ✓</span></div>
+<div class="signal" id="signal"></div></div>
+<div class="legend"><span><i style="background:#35a66d"></i>当前执行</span><span><i style="background:#9ad5ad"></i>已完成</span><span><i style="background:#efc45e"></i>审批 / 注意</span><span><i style="background:#e99b91"></i>失败 / 阻断</span></div>
+</main>
+<aside class="side">
+<div class="controlbox"><h3>🎮 运行控制台</h3><div class="steptext" id="stepText">准备就绪。启动任务，观察 Agent 如何在 Harness 的约束下完成工作。</div><div class="progress"><i id="bar"></i></div><div class="buttons"><button class="btn primary" id="start">▶ 启动任务</button><button class="btn" id="next">下一步 →</button><button class="btn" id="auto">⚡ 自动演示</button><button class="btn" id="reset">↺ 重置</button></div></div>
+<div class="controlbox"><h3>📊 运行遥测</h3><div class="gauges"><div class="gauge"><b id="gStep">0/12</b><small>执行阶段</small></div><div class="gauge"><b id="gRisk">低</b><small>风险等级</small></div><div class="gauge"><b id="gQuality">—</b><small>质量评分</small></div></div><div class="legend"><span>任务：生成并验证一个功能模块</span></div></div>
+<div class="controlbox logbox"><h3>🛰️ 实时事件流 <span style="float:right;color:#9aa89e;font-size:10px">LIVE TRACE</span></h3><div class="eventlog" id="log"><div class="event"><span class="stamp">00:00</span><span class="msg">等待任务注入…</span></div></div></div>
+<div class="controlbox"><h3>🔎 模块说明</h3><div class="steptext" id="detail">点击拓扑中的任意模块，查看它在系统中的职责。<br>提示：Agent 负责“思考与提出动作”，Harness 负责“提供能力、控制执行、记录状态并验证结果”。</div></div>
+</aside></div>
+<div class="footer"><span>HARNESS = Agent 的执行控制与保障系统，不是单个 Agent，也不是一个容器。</span><span>交互演示 · 拓扑为概念架构，实际部署可按负载拆分服务</span></div>
+</div>
+<script>
+const steps=[
+{id:'request',text:'任务进入：用户提出“实现一个登录模块，并确保测试通过”。Harness 接收目标、约束与验收标准。',log:'任务已创建：实现登录模块 + 自动化测试。'},
+{id:'context',text:'上下文构建：Context Engine 检索项目结构、相关代码、规范和当前任务状态，只装载本轮需要的信息。',log:'Context Engine 完成检索与上下文组装。'},
+{id:'skills',text:'能力装配：按任务匹配代码开发、测试、安全审查等 Skills；Skill 提供做事方法，Tool 才是真正执行动作的接口。',log:'已装载 Skills：代码实现、测试驱动、安全检查。'},
+{id:'memory',text:'记忆注入：读取项目约定、历史决策和上次检查点；记忆提供连续性，但不会替代当前事实。',log:'Memory 命中项目约定与历史决策。'},
+{id:'planner',text:'规划阶段：Planner 将大目标拆成可执行子任务，明确依赖关系、完成条件和回滚点。',log:'Planner 生成 4 个子任务与依赖 DAG。'},
+{id:'agents',text:'专家协作：不同 Specialist Agent 可并行处理接口、实现、测试；各自拥有独立上下文与任务状态。',log:'分派 Backend Agent 与 QA Agent。'},
+{id:'router',text:'任务协调：Orchestrator 选择执行者、安排顺序、汇总结果；冲突或失败时重新路由。',log:'Orchestrator 路由任务，协调并行执行。'},
+{id:'policy',text:'策略闸门：Agent 提议调用写文件工具。Policy Engine 检查身份、资源范围、风险等级；高风险动作可要求人工批准。',log:'Policy：允许写入工作区；禁止访问工作区外路径。'},
+{id:'tools',text:'工具执行：Tool Runtime 调用文件、终端、测试或 MCP 工具。Harness 记录输入、输出、耗时与错误。',log:'Tool Runtime 执行代码生成与依赖检查。'},
+{id:'sandbox',text:'隔离执行：代码在受控 Sandbox 中运行，限制文件系统、网络和资源；Agent 不需要独占一台操作系统。',log:'Sandbox 已启动：隔离工作区与受限网络。'},
+{id:'evaluator',text:'质量评估：Evaluator 对照目标和验收标准判断是否达标；Verifier 运行测试、静态分析等可重复检查。',log:'Evaluator 综合评估；发现 1 项测试未通过，进入修正循环。'},
+{id:'verifier',text:'验证与修正：Verifier 返回明确失败证据，Agent 根据反馈修改，再次执行测试。质量门禁通过后才能交付。',log:'修正完成：单元测试、静态检查、安全规则均通过。'},
+{id:'delivery',text:'交付完成：Harness 固化产物、测试报告、执行轨迹和证据。任务状态归档，后续可恢复、审计与追溯。',log:'交付成功：代码变更 + 测试报告 + 执行证据已归档。'}
+];
+const descriptions={
+request:'🎯 用户目标：系统的起点。把自然语言目标转成有边界的任务，最好同时包含约束和验收标准。',
+context:'🧠 Context Engine：决定模型“此刻能看到什么”。负责检索、筛选、排序、组装与压缩上下文。',
+skills:'🧰 Skills Registry：可复用的专业工作方法包。告诉 Agent 怎样完成一类工作，不等同于可执行工具。',
+memory:'🗂️ Memory：保存跨轮次的事实、经验和状态。与项目知识库互补，必须标注来源与时效。',
+planner:'🧭 Planner：把目标拆成子任务、依赖和检查点。规划可以由模型生成，也可以由工作流引擎约束。',
+agents:'👥 Specialist Agents：按职责分工的逻辑执行主体。可共享 Runtime，但应隔离上下文、状态和权限。',
+router:'🔀 Orchestrator：管理任务图、并行、重试、超时、冲突处理与结果汇总。',
+state:'📍 State Manager：持久化任务状态、执行状态和检查点。进程重启后可以恢复，而不是从头猜测。',
+policy:'🛡️ Policy Engine：独立于 Agent 的授权边界。Agent 可以提出动作，但不能自行决定自己有权限。',
+tools:'🔧 Tool Runtime：真正执行 API、Shell、数据库、文件操作或 MCP 调用的运行时。',
+sandbox:'📦 Sandbox：按风险分配隔离环境。容器是执行隔离方式，不是 Agent 本身。',
+events:'📡 Observation：将工具结果、错误、日志转成 Agent 可理解的观察，并写入执行轨迹。',
+evaluator:'🔍 Evaluator：判断结果是否满足目标与质量标准。它不应只依赖模型“自我感觉良好”。',
+verifier:'🧪 Verifiers：用测试、规则、静态分析、安全扫描等可重复方法提供证据。',
+delivery:'🚀 Delivery：交付结果、报告和证据链；同时保存可审计的执行记录。'
+};
+let idx=-1,timer=null;
+const $=id=>document.getElementById(id);
+function addLog(msg){let d=document.createElement('div');d.className='event';let n=Math.max(0,idx+1);d.innerHTML=`<span class="stamp">T+${String(n).padStart(2,'0')}</span><span class="msg">${msg}</span>`;$('log').prepend(d)}
+function render(){
+document.querySelectorAll('.node').forEach(n=>{n.classList.remove('active','done','warn','fail');let s=steps.findIndex(x=>x.id===n.dataset.id);if(s>=0&&s<idx)n.classList.add('done');if(s===idx)n.classList.add('active')});
+$('bar').style.width=((idx+1)/steps.length*100)+'%';$('gStep').textContent=Math.max(0,idx+1)+'/'+steps.length;
+$('stepText').textContent=idx<0?'准备就绪。启动任务，观察 Agent 如何在 Harness 的约束下完成工作。':steps[idx].text;
+$('gRisk').textContent=idx===7?'审批中':idx>=8?'受控':'低';$('gQuality').textContent=idx<10?'—':idx===10?'78':'98';
+$('core').classList.toggle('think',idx>=4&&idx<=11);
+$('next').disabled=idx>=steps.length-1;
+if(idx>=0){$('detail').textContent=descriptions[steps[idx].id];}
+}
+function next(){if(idx>=steps.length-1)return;idx++;render();addLog(steps[idx].log);if(idx===7)addLog('<strong>权限边界生效：</strong>工具动作经过 Policy 检查');if(idx===10){document.querySelector('[data-id="evaluator"]').classList.add('warn');$('gRisk').textContent='需修正'}if(idx===11){$('gQuality').textContent='98';}}
+function stop(){if(timer){clearInterval(timer);timer=null;}$('auto').textContent='⚡ 自动演示'}
+$('start').onclick=()=>{stop();idx=-1;$('log').innerHTML='';next()};
+$('next').onclick=()=>{stop();next()};
+$('auto').onclick=()=>{if(timer){stop();return}if(idx>=steps.length-1)idx=-1;$('auto').textContent='Ⅱ 暂停';if(idx<0)next();timer=setInterval(()=>{if(idx>=steps.length-1){stop();return}next()},1250)};
+$('reset').onclick=()=>{stop();idx=-1;$('log').innerHTML='<div class="event"><span class="stamp">00:00</span><span class="msg">等待任务注入…</span></div>';$('detail').textContent='点击拓扑中的任意模块，查看它在系统中的职责。';render()};
+document.querySelectorAll('.node').forEach(n=>n.addEventListener('click',()=>{$('detail').textContent=descriptions[n.dataset.id]||'该模块参与 Harness 的运行闭环。';document.querySelectorAll('.node').forEach(x=>x.style.outline='');n.style.outline='3px solid #f5ca5570'}));
+render();
+</script></body></html>

@@ -11,7 +11,7 @@
       color-scheme: light;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
       color: #172033;
-      background: #f5f7fb;
+      background: #f4f7f3;
       font-synthesis: none;
       text-rendering: optimizeLegibility;
     }
@@ -25,8 +25,8 @@
       min-height: 100vh;
       margin: 0;
       background:
-        radial-gradient(ellipse at 12% 0%, rgba(108, 132, 255, 0.13), transparent 34rem),
-        #f5f7fb;
+        radial-gradient(ellipse at 12% 0%, rgba(132, 202, 148, 0.16), transparent 34rem),
+        #f4f7f3;
     }
 
     a {
@@ -61,7 +61,7 @@
       height: 34px;
       place-items: center;
       border-radius: 11px;
-      background: #5b6df5;
+      background: linear-gradient(145deg, #b8e76b, #31a66d);
       color: white;
       font-size: 18px;
     }
@@ -72,7 +72,7 @@
 
     .eyebrow {
       margin: 0 0 18px;
-      color: #5869e9;
+      color: #319568;
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.16em;
@@ -117,79 +117,234 @@
 
     .page-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
     }
 
     .page-card {
-      display: block;
-      padding: 24px;
-      border: 1px solid #e6e9f1;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.85);
+      position: relative;
+      display: flex;
+      min-height: 238px;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 22px;
+      border: 1px solid var(--card-line);
+      border-radius: var(--card-radius, 17px);
+      background: var(--card-bg);
+      color: var(--card-ink);
       text-decoration: none;
-      transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+      box-shadow: var(--card-shadow, 0 12px 30px rgba(30, 42, 75, 0.04));
+      transition: transform 180ms ease-out, border-color 180ms ease, box-shadow 180ms ease;
     }
 
-    .page-card:hover,
     .page-card:focus-visible {
-      transform: translateY(-2px);
-      border-color: #bfc6ff;
-      box-shadow: 0 12px 30px rgba(30, 42, 75, 0.07);
+      outline: 3px solid var(--card-accent);
+      outline-offset: 3px;
     }
 
-    .page-card h3 {
-      margin: 0;
-      font-size: 16px;
+    .page-card__top,
+    .page-card__bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-    .page-card p {
-      margin: 9px 0 0;
-      color: #6d778c;
-      font-size: 14px;
-      line-height: 1.7;
+    .page-card__top {
+      position: relative;
+      z-index: 1;
     }
 
-    .empty-state {
-      padding: 34px;
-      border: 1px solid #e6e9f1;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.78);
-      box-shadow: 0 12px 35px rgba(30, 42, 75, 0.04);
-    }
-
-    .empty-icon {
+    .page-card__mark {
       display: grid;
       width: 42px;
       height: 42px;
-      margin-bottom: 20px;
+      flex: none;
       place-items: center;
-      border-radius: 13px;
-      background: #eef0ff;
-      color: #5869e9;
+      border: 1px solid var(--mark-line, transparent);
+      border-radius: var(--mark-radius, 13px);
+      background: var(--mark-bg);
+      color: var(--mark-ink, #fff);
+      font-size: 18px;
+      font-weight: 750;
+    }
+
+    .page-card__eyebrow,
+    .page-card__tag {
+      color: var(--card-accent);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+    }
+
+    .page-card__tag {
+      padding: 6px 9px;
+      border: 1px solid var(--tag-line, var(--card-line));
+      border-radius: 999px;
+      background: var(--tag-bg, rgba(255, 255, 255, 0.7));
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .page-card__title {
+      position: relative;
+      z-index: 1;
+      margin: 20px 0 7px;
       font-size: 20px;
+      font-weight: 750;
+      letter-spacing: -0.035em;
+      line-height: 1.35;
     }
 
-    .empty-state h3 {
+    .page-card__description {
+      position: relative;
+      z-index: 1;
+      max-width: 38em;
       margin: 0;
-      font-size: 16px;
-    }
-
-    .empty-state p {
-      max-width: 570px;
-      margin: 9px 0 0;
-      color: #6d778c;
+      color: var(--card-muted);
       font-size: 14px;
       line-height: 1.75;
     }
 
-    code {
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: #f0f2f7;
-      color: #4b5680;
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 0.92em;
+    .page-card__bottom {
+      position: relative;
+      z-index: 1;
+      margin-top: auto;
+      padding-top: 21px;
+      color: var(--card-accent);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.04em;
+    }
+
+    .page-card__arrow {
+      font-size: 17px;
+      transition: transform 180ms ease-out;
+    }
+
+    .page-card--pattern {
+      --card-bg: radial-gradient(ellipse at 50% 0%, #15343d 0, transparent 72%), #07131a;
+      --card-ink: #e7e9df;
+      --card-muted: #a6b9b5;
+      --card-line: #294148;
+      --card-accent: #eac48a;
+      --card-radius: 16px;
+      --card-shadow: 0 16px 38px rgba(7, 19, 26, 0.14);
+      background-image:
+        linear-gradient(#8fc6c607 1px, transparent 1px),
+        linear-gradient(90deg, #8fc6c607 1px, transparent 1px),
+        radial-gradient(ellipse at 50% 0%, #15343d 0, transparent 72%);
+      background-color: #07131a;
+      background-size: 32px 32px, 32px 32px, auto;
+    }
+
+    .page-card--pattern .page-card__mark {
+      --mark-bg: transparent;
+      --mark-line: #eac48a80;
+      --mark-radius: 50%;
+      color: #eac48a;
+      box-shadow: inset 0 0 0 5px #eac48a12, 0 0 20px #eac48a22;
+    }
+
+    .page-card--pattern .page-card__title {
+      font-family: "ZCOOL XiaoWei", "Songti SC", serif;
+      font-size: 25px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+    }
+
+    .page-card--fde {
+      --card-bg: linear-gradient(110deg, #e4f6e9, #f7f9d9 75%, #fff);
+      --card-ink: #1d2b24;
+      --card-muted: #52675a;
+      --card-line: #d8ebd9;
+      --card-accent: #16845b;
+      --card-radius: 18px;
+      --card-shadow: 0 12px 30px rgba(33, 74, 49, 0.05);
+    }
+
+    .page-card--fde .page-card__mark {
+      --mark-bg: #16845b;
+    }
+
+    .page-card--fde .page-card__tag {
+      --tag-bg: #fff;
+      --tag-line: #d8ebd9;
+    }
+
+    .page-card--harness {
+      --card-bg:
+        radial-gradient(ellipse at 100% 0%, #d8f5e3 0, transparent 50%),
+        radial-gradient(ellipse at 0% 100%, #fff2c9 0, transparent 45%),
+        #ffffffd9;
+      --card-ink: #20352b;
+      --card-muted: #68786e;
+      --card-line: #e0eade;
+      --card-accent: #27965e;
+      --card-radius: 22px;
+      --card-shadow: 0 16px 40px rgba(49, 85, 59, 0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    .page-card--harness .page-card__mark {
+      --mark-bg: linear-gradient(145deg, #b8e76b, #31a66d);
+      border-radius: 15px;
+      box-shadow: 0 8px 20px #39a96b35;
+    }
+
+    .page-card--harness .page-card__eyebrow {
+      letter-spacing: 0.12em;
+    }
+
+    .page-card--harness .page-card__tag {
+      --tag-bg: #ffffffb8;
+      --tag-line: #dce8dc;
+      color: #607067;
+    }
+
+    .page-card--live {
+      --card-bg: linear-gradient(145deg, #fff, #f4f5f7);
+      --card-ink: #14181f;
+      --card-muted: #6b7280;
+      --card-line: #e3e6ea;
+      --card-accent: #e47b32;
+      --card-radius: 12px;
+      --card-shadow: 0 12px 30px rgba(20, 24, 31, 0.05);
+    }
+
+    .page-card--live .page-card__mark {
+      --mark-bg: #14181f;
+      border-radius: 10px;
+      color: #ff9a54;
+    }
+
+    .page-card--live .page-card__tag {
+      --tag-bg: #fff1d6;
+      --tag-line: #f3dfb7;
+      color: #9a5b00;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .page-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--card-accent);
+        box-shadow: 0 18px 38px rgba(30, 42, 75, 0.11);
+      }
+
+      .page-card:hover .page-card__arrow {
+        transform: translateX(4px);
+      }
+    }
+
+    .page-card:active {
+      transform: scale(0.99);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .page-card,
+      .page-card__arrow {
+        transition: none;
+      }
     }
 
     footer {
@@ -212,8 +367,13 @@
         padding: 64px 0 72px;
       }
 
-      .empty-state {
-        padding: 25px;
+      .page-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .page-card {
+        min-height: 220px;
+        padding: 20px;
       }
     }
   </style>
@@ -235,14 +395,52 @@
       <section aria-labelledby="pages-heading">
         <div class="section-heading">
           <h2 id="pages-heading">页面导航</h2>
-          <span class="count">0 个页面</span>
+          <span class="count">4 个页面</span>
         </div>
         <div class="page-grid">
-          <div class="empty-state">
-            <span class="empty-icon" aria-hidden="true">＋</span>
-            <h3>你的页面会出现在这里</h3>
-            <p>将独立的 HTML 文件放进 <code>pages/</code>，再在此处添加对应的导航卡片。每个页面都可以通过独立链接直接访问。</p>
-          </div>
+          <a class="page-card page-card--pattern" href="./pages/the-pattern.html">
+            <span class="page-card__top">
+              <span class="page-card__mark" aria-hidden="true">◎</span>
+              <span class="page-card__tag">观念模型</span>
+            </span>
+            <span class="page-card__eyebrow">A MAP OF PATTERNS · 三层一体</span>
+            <span class="page-card__title">观势 · 结构与运动</span>
+            <span class="page-card__description">以宇宙、社会与人性为三层视角，理解秩序如何形成、流动如何改变结构。</span>
+            <span class="page-card__bottom"><span>探索统一模型</span><span class="page-card__arrow" aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="page-card page-card--fde" href="./pages/fde_engineering_playbook_v2.html">
+            <span class="page-card__top">
+              <span class="page-card__mark" aria-hidden="true">F</span>
+              <span class="page-card__tag">VERSION 2.0</span>
+            </span>
+            <span class="page-card__eyebrow">FDE ENGINEERING PLAYBOOK</span>
+            <span class="page-card__title">FDE 从业务现场到生产能力</span>
+            <span class="page-card__description">可执行的前沿部署工程手册，覆盖方法、工程实施、交付物与验收门禁。</span>
+            <span class="page-card__bottom"><span>打开工程手册</span><span class="page-card__arrow" aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="page-card page-card--harness" href="./pages/enterprise_harness_agent_demo.html">
+            <span class="page-card__top">
+              <span class="page-card__mark" aria-hidden="true">✳</span>
+              <span class="page-card__tag"><span aria-hidden="true">●</span> 系统在线</span>
+            </span>
+            <span class="page-card__eyebrow">ENTERPRISE AI CONTROL PLANE</span>
+            <span class="page-card__title">Harness · Agent Runtime</span>
+            <span class="page-card__description">交互式企业级 Agent 运行控制台，演示任务编排、权限控制与质量验证。</span>
+            <span class="page-card__bottom"><span>启动拓扑演示</span><span class="page-card__arrow" aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="page-card page-card--live" href="./pages/douyin-live-manage.html">
+            <span class="page-card__top">
+              <span class="page-card__mark" aria-hidden="true">▶</span>
+              <span class="page-card__tag">直播工具</span>
+            </span>
+            <span class="page-card__eyebrow">LIVE SESSION · V4</span>
+            <span class="page-card__title">直播场次导播</span>
+            <span class="page-card__description">规划直播场次、编排流程并使用导播板辅助现场执行。</span>
+            <span class="page-card__bottom"><span>进入场次管理</span><span class="page-card__arrow" aria-hidden="true">→</span></span>
+          </a>
         </div>
       </section>
     </main>

@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>直播场次导播 v4</title>
+<style>
+:root{--bg:#f4f5f7;--ink:#14181f;--mu:#6b7280;--ln:#e3e6ea;--traffic:#ff8a3d;--engage:#22a06b;--money:#e5484d;--reset:#6b7280}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+#sum{display:flex;gap:6px;flex-wrap:wrap;margin-left:6px}
+.pill{font-size:12px;font-weight:600;background:#eef0f4;border-radius:99px;padding:3px 10px;white-space:nowrap}.pill.w{background:#fff1d6;color:#9a5b00}
+.psum{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14181f;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;display:flex;gap:14px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast button{background:none;border:0;color:#7dd3fc;font-weight:700}
+.mini{display:flex;gap:2px;margin-bottom:4px}
+.mseg{height:14px;border:0;border-radius:3px;min-width:3px;opacity:.5;padding:0}
+.mseg.on{opacity:1;outline:2px solid #f1f5f9;outline-offset:1px}
+.mini2{display:flex;gap:2px;margin-bottom:16px;font-size:11px;color:#94a3b8}.mini2 span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
+.eg6{grid-template-columns:repeat(6,1fr)}
+.ied{display:grid;gap:10px}.ied input,.ied textarea{border:1px solid var(--ln);border-radius:6px;padding:5px 8px;width:100%}.ied textarea{height:56px}
+.ied label{font-size:11px;color:var(--mu);display:flex;flex-direction:column;gap:2px}
+.icards{display:grid;gap:8px}
+.ic{text-align:left;border:1px solid var(--ln);border-radius:10px;background:#fff;padding:10px 12px;display:grid;gap:4px}
+.ic.on{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}.ic.dim{opacity:.55}
+.ic .mu{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.im{display:flex;gap:10px;font-size:11px;color:var(--mu)}.im i{font-style:normal}
+.ik{display:flex;gap:4px;flex-wrap:wrap}.ik u{text-decoration:none;font-size:10px;background:#e8ecff;color:#2d3fb8;border-radius:99px;padding:0 7px}
+.pane{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:12px}
+.erow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.erow .ed-name{flex:1;min-width:0;margin:0}
+.danger2{color:#b42318}
+.eg{display:grid;gap:10px 14px}.eg3{grid-template-columns:repeat(3,1fr)}.eg2{grid-template-columns:repeat(2,1fr)}
+.eg label{font-size:11px;color:var(--mu);display:flex;flex-direction:column;gap:2px}
+.eg input[type=number]{border:1px solid var(--ln);border-radius:6px;padding:5px 8px;width:100%}
+.ed .eg textarea{height:74px;margin:0;width:100%;border:1px solid var(--ln);border-radius:6px;padding:5px 8px}
+.ins{display:grid;grid-template-columns:1fr auto;gap:4px 6px;padding:8px 0;border-top:1px solid var(--ln)}
+.ins input{grid-column:1;border:1px solid var(--ln);border-radius:6px;padding:5px 8px;min-width:0}.ins input:first-child{font-weight:700}
+.ins button{grid-column:2;grid-row:1/3;align-self:center}
+.bg{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;overflow:hidden}
+.ib{text-decoration:none;font-size:11px;background:rgba(255,255,255,.28);border-radius:8px;padding:0 6px}
+.ex-inst{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ex-inst button{background:#1e293b;border:1px solid #334155;color:#f1f5f9;border-radius:99px;padding:8px 18px;font-size:19px}
+.ex-inst button.on{background:#f1f5f9;color:#0b0f17;font-weight:700}
+.ex-note{color:#94a3b8;font-size:18px;margin-top:8px}
+.tlleg{min-height:20px;margin-bottom:6px}
+.tlsc{overflow-x:auto;padding:0 22px 4px}
+.gl{position:absolute;top:0;bottom:26px;width:1px;background:#e9ecf0}
+.edge{position:absolute;top:0;bottom:0;width:2px;background:#14181f;opacity:.55;transform:translateX(-1px);z-index:3;pointer-events:none}
+.elab{position:absolute;bottom:4px;font-size:11px;font-weight:800;white-space:nowrap;z-index:3;background:#fff}
+.elab.s{padding-left:6px}.elab.e{transform:translateX(-100%);padding-right:6px}
+.tlw{position:relative}
+.rowr{position:relative;height:26px}.rowb{position:relative;height:28px}.rows{position:relative;height:260px}.rowd{position:relative;height:26px}.lane{position:relative;height:20px;margin-top:4px}
+.tkh{position:absolute;top:6px;font-size:11px;color:var(--mu);transform:translateX(-50%)}
+.lbh{position:absolute;top:0;height:26px;border:1px solid var(--ln);background:#eef0f4;border-radius:6px;font-weight:700;font-size:12px;padding:0 6px;overflow:hidden;white-space:nowrap}
+.lbh.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bkh{position:absolute;top:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border:0;border-radius:6px;color:#fff;padding:10px 2px;text-align:center;overflow:hidden;font-size:13px}
+.bkh b{display:block;writing-mode:vertical-rl;text-orientation:mixed;max-height:170px;overflow:hidden;line-height:1.4}.bkh em{font-style:normal;font-weight:700}
+.bkh.nar b{white-space:nowrap;text-overflow:ellipsis}
+.rdb{position:absolute;top:0;height:22px;border:1px dashed #cfd4dc;background:#fafbfc;border-radius:5px;font-size:11px;color:var(--mu);overflow:hidden;white-space:nowrap;padding:0 4px}
+.rdb.on{background:#e8ecff;border-color:#b9c4ff;color:#2d3fb8;font-weight:700}
+.bkh.on{outline:3px solid var(--ink);outline-offset:1px;z-index:2}
+.bkh.rf::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px dotted rgba(255,255,255,.9)}
+.cdh{position:absolute;top:2px;width:16px;height:16px;border-radius:50%;background:#3b5bdb;color:#fff;font-size:10px;display:grid;place-items:center}
+.cdh.st{position:static;display:inline-grid;vertical-align:middle}
+.tlpanel{margin:0 0 12px;min-height:150px;border:1px solid var(--ln);border-radius:10px;padding:14px;background:#fff}
+.pg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 18px}
+.pt{display:block;font-size:17px;margin:6px 0 2px}
+.pbtn{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pbtn select{flex:1;min-width:0;padding:5px;border:1px solid var(--ln);border-radius:8px}
+.pbtn .danger{margin-top:0}
+
+.rh{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.gh{font-size:11px;font-weight:800;color:#3b5bdb;margin:14px 0 2px}
+.xt{border:1px solid var(--ln);border-radius:8px;padding:8px 12px;margin:8px 0}.xt summary{font-weight:700;color:var(--ink)}.xr{padding:3px 0}
+.ex-risk{color:#fbbf24;font-size:18px;margin-top:10px}.ex-cyc{color:#7dd3fc;font-size:20px;margin-top:6px}
+.ex-sub{display:grid;gap:4px;margin-top:12px;font-size:22px}
+.grid>aside{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto}
+.dh{display:flex;align-items:center;gap:8px;width:100%;border:0;border-top:1px solid var(--ln);background:none;padding:10px 0;text-align:left}
+.dh b{flex:none}.dh .mu{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dh em{font-style:normal;background:#3b5bdb;color:#fff;border-radius:99px;font-size:11px;padding:0 7px}
+.dh i{font-style:normal;color:var(--mu);transition:transform .15s}.dh.open i{transform:rotate(180deg)}
+.dbody{padding:0 0 10px}
+.chip.noeff{opacity:.55;border-style:dashed}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
+h1{font-size:17px;margin:0 10px 0 0}.sp{flex:1}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #3b6cf6;outline-offset:1px}
+.tabs button{border:0;background:none;padding:7px 14px;border-radius:8px;font-weight:700;color:var(--mu)}
+.tabs button.on{background:var(--ink);color:#fff}
+.sm,.pri{border:1px solid var(--ln);background:#fff;border-radius:8px;padding:5px 10px}
+.pri{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:14px}.grid.dr{grid-template-columns:290px minmax(0,1fr) 340px}
+.card{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:14px}
+.hd{font-weight:800;margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sec{font-size:12px;color:var(--mu);font-weight:700;margin:12px 0 6px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{border:1px solid var(--ln);background:#f3f4f6;border-radius:99px;padding:5px 10px;font-size:12px}
+.chip.on{background:#e8ecff;color:#2d3fb8;border-color:#b9c4ff;font-weight:700}
+.mu{color:var(--mu);font-size:12px}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 0}
+.banner{background:#fff6e5;border:1px solid #f3d99b;border-radius:8px;padding:8px 12px;margin:8px 0;display:flex;gap:10px;align-items:center}
+.loop{border:1px solid var(--ln);border-radius:10px;padding:10px;margin:10px 0}
+.lh{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
+.rd{border-top:1px dashed var(--ln);padding-top:6px;margin-top:6px}
+.step{display:grid;grid-template-columns:48px 62px minmax(0,1fr) 64px auto;gap:8px;align-items:center;padding:6px 0}
+.step input{width:60px;padding:4px 6px;border:1px solid var(--ln);border-radius:6px}
+.bd{font-size:11px;font-weight:800;text-align:center;border-radius:6px;padding:3px 0;color:#fff}
+.s-traffic{background:var(--traffic)}.s-engage{background:var(--engage)}.s-money{background:var(--money)}.s-reset{background:var(--reset)}
+.add{display:flex;gap:6px;margin-top:8px}.add select{flex:1;min-width:0;padding:5px;border:1px solid var(--ln);border-radius:8px}
+.item{border:1px solid var(--ln);border-radius:10px;padding:10px;margin:8px 0;background:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:6px}
+.row label{font-size:11px;color:var(--mu);display:flex;flex-direction:column}
+.row input,.row select,.item textarea{border:1px solid var(--ln);border-radius:6px;padding:4px 6px;background:#fff}
+.row input[type=number]{width:62px}.row input[data-f=name]{width:240px}
+.item textarea{width:100%;height:54px;margin-top:4px}
+#lib{padding:12px 14px;max-width:1560px;margin:0 auto;height:calc(100vh - 54px);display:flex;flex-direction:column;overflow:hidden}
+.lbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.lbar input{flex:1;min-width:180px;max-width:320px;padding:8px 12px;border:1px solid var(--ln);border-radius:8px;background:#fff}
+.seg{display:flex;gap:4px;background:#e9ebef;border-radius:9px;padding:3px}
+.seg button{border:0;background:none;padding:5px 11px;border-radius:7px;font-weight:600;color:var(--mu)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.lsplit{flex:1;min-height:0;display:grid;grid-template-columns:320px minmax(0,1fr) 360px;gap:12px}
+#libList,#libMid,#libInst{min-height:0;overflow:auto}#libMid{display:grid;gap:12px;align-content:start}#libList{padding-right:4px}
+.lg{margin-bottom:14px}
+.lgh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;margin:0 0 6px}
+.lgh i{width:10px;height:10px;border-radius:3px}.lgh span{color:var(--mu);font-weight:500}
+.lr{display:grid;grid-template-columns:1fr auto 46px;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid transparent;background:#fff;border-radius:8px;padding:5px 8px;margin-bottom:2px}
+.lr:hover{border-color:var(--ln)}.lr.on{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
+.lr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.tem{display:grid;gap:2px}.tem i{display:block;height:3px;border-radius:2px}
+.ed{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:14px;margin:0;display:grid;gap:12px;align-content:start}
+.ed-name{width:100%;font-size:20px;font-weight:800;border:0;border-bottom:1px solid var(--ln);padding:4px 0 8px;margin-bottom:10px;background:none}
+.sm2 button{padding:5px 14px}.sm2 button.on{color:#fff}
+.grp{margin-top:14px}.gt{font-size:12px;font-weight:700;color:var(--mu);margin-bottom:6px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.row3 label{font-size:11px;color:var(--mu);display:flex;flex-direction:column}
+.row3 input{width:100%;border:1px solid var(--ln);border-radius:6px;padding:5px 8px}
+.sl{display:grid;gap:2px;margin-bottom:6px}.sl span{display:flex;justify-content:space-between;font-size:12px}.sl input{width:100%}
+.ed textarea{width:100%;height:84px;margin-top:0}
+.danger{color:#b42318;margin-top:16px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mu);font-size:12px}
+@media(max-width:900px){.lsplit{grid-template-columns:1fr}.ed{position:static}}
+#exec{background:#0b0f17;color:#f1f5f9;min-height:calc(100vh - 52px);padding:22px 5vw}
+.ex-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:#94a3b8}
+.ex-name{font-size:clamp(30px,6vw,64px);font-weight:900;line-height:1.15;margin:14px 0 6px}
+.ex-script{font-size:clamp(18px,2.6vw,30px);color:#cbd5e1;max-width:30em}
+#clock{font:900 clamp(56px,12vw,150px)/1 ui-monospace,Menlo,monospace;margin:18px 0}
+#clock.over{color:#ff6b6b}
+.ex-btns{display:flex;gap:10px;flex-wrap:wrap}
+.ex-btns button{background:#1e293b;border:1px solid #334155;color:#f1f5f9;border-radius:10px;padding:12px 20px;font-size:18px;font-weight:700}
+.ex-btns .go{background:#f1f5f9;color:#0b0f17}
+.pg{height:6px;background:#1e293b;border-radius:3px;margin:16px 0}.pg i{display:block;height:100%;background:#f1f5f9;border-radius:3px}
+.nx{display:grid;gap:6px;margin-top:14px;color:#94a3b8}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.step{grid-template-columns:44px 56px 1fr}.step input,.step .acts{grid-column:3}}
+
+/* ===== 统一设计规范 =====
+ 层级：页面标题 15 / 分组标签 12 / 说明 12；容器 圆角12 内边距14 间距12；控件 高32 圆角8
+ 颜色：墨色=主操作与导航；蓝色=选中与焦点；橙/绿/红/灰=仅表示阶段；黄=提醒；红字=危险 */
+:root{--accent:#3b5bdb;--accent-soft:#eef1ff;--accent-line:#b9c4ff;--mu:#5f6877;--rc:12px;--rk:8px;--gap:12px;--h:32px}
+*{scrollbar-width:thin;scrollbar-color:#c9ced6 transparent}
+body{font-size:13px}
+header{gap:10px;padding:8px 14px}
+:focus-visible{outline:2px solid var(--accent)!important;outline-offset:1px}
+button,.chip,.lr,.ic{transition:background .12s,border-color .12s,box-shadow .12s,opacity .12s}
+/* 容器 */
+.card,.pane,.ed,.xt,.tlpanel{background:#fff;border:1px solid var(--ln);border-radius:var(--rc);padding:14px}
+.xt{padding:10px 14px}
+.grid{gap:var(--gap);padding:var(--gap)}.lsplit{gap:var(--gap)}#lib{padding:var(--gap)}
+/* 文字层级 */
+.hd{font-size:15px;font-weight:800;margin-bottom:10px}
+.gt,.sec,.lgh{font-size:12px;font-weight:700;color:var(--mu)}
+.gt{margin-bottom:6px}.sec{margin:12px 0 6px}.lgh{margin-bottom:6px}
+.mu{font-size:12px;color:var(--mu)}.pt{font-size:16px}
+/* 控件 */
+input,select,textarea{font:inherit;border:1px solid var(--ln);border-radius:var(--rk);background:#fff}
+input:not([type=range]),select{height:var(--h)}
+.ed-name{height:auto!important;border:0;border-bottom:1px solid var(--ln);border-radius:0}
+#total{width:72px}
+.sm,.pri{height:var(--h);padding:0 12px;border-radius:var(--rk);font-weight:600}
+.sm{background:#fff;border:1px solid var(--ln)}.sm:hover{background:#f3f4f6}
+.pri{background:var(--ink);color:#fff;border:1px solid var(--ink)}.pri:hover{background:#2a313c}
+.danger,.danger2{color:#b42318}.danger:hover,.danger2:hover{background:#fdecea;border-color:#f5c2bd}
+header .sm{background:none;border-color:transparent;color:var(--mu)}header .sm:hover{background:#eef0f4;color:var(--ink)}
+.tabs button{height:var(--h);padding:0 14px;border-radius:var(--rk)}
+.seg{background:#eceef2;border-radius:10px;padding:3px}
+.seg button{height:28px;padding:0 12px;border-radius:7px;color:var(--mu);font-weight:600}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.seg.stg button.on{color:#fff;box-shadow:none}
+.chip{height:28px;padding:0 11px;border-radius:99px;font-size:12px}.chip:hover{border-color:#cfd4dc}
+.chip.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line);font-weight:700}
+/* 选中 = 蓝色，焦点更突出 */
+.lr.on,.ic.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:none}
+.lbh.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.rdb.on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+.bkh.on{outline:3px solid var(--accent);outline-offset:1px}
+.tlw.hs .bkh:not(.on){opacity:.5}
+.dh em{background:var(--accent)}.ik u{background:var(--accent-soft);color:var(--accent)}
+/* 右侧上下文面板：分块有序 */
+#ctx .pg2{grid-template-columns:1fr;gap:0}
+#ctx .pg2>div{padding:12px 0;border-top:1px solid var(--ln)}
+#ctx .pg2>div:first-child{border-top:0;padding-top:0}
+.bar{height:8px;border-radius:4px}
+
+/* ===== 导播板：固定布局（没有内容也占位，不跳动） ===== */
+.exw{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,40%);gap:28px;align-items:start}
+.ex-top{display:flex;flex-wrap:nowrap;gap:12px;align-items:center;height:28px;overflow:hidden;white-space:nowrap;color:#94a3b8}
+.ex-name{height:2.4em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:clamp(28px,4.6vw,56px);line-height:1.2;margin:14px 0 6px}
+.ex-script{height:2.9em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.45;margin:0;font-size:clamp(16px,2.2vw,26px)}
+.ex-zone{overflow:auto}.ex-i{height:118px;margin-top:10px}.ex-s{height:150px;margin-top:6px}
+#clock{font-size:clamp(64px,9vw,128px);margin:4px 0 10px}
+.ex-cyc{height:28px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:0 0 12px}
+.ex-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nx{height:132px;margin-top:14px}.nxh{height:28px}.nx>div:not(.nxh){height:28px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ex-hint{margin-top:10px;font-size:12px;color:#64748b;height:18px}
+/* ===== 移动端 ===== */
+@media(max-width:900px){
+ header{position:static}h1{display:none}
+ #sum{order:9;width:100%;margin-left:0;overflow-x:auto;flex-wrap:nowrap}
+ .grid,.grid.dr{grid-template-columns:1fr}
+ .grid>aside{position:static;max-height:none}
+ #lib{height:auto;overflow:visible}
+ .lsplit{display:flex;flex-direction:column}
+ #libList{max-height:46vh}#libMid,#libInst{overflow:visible}
+ .eg3,.eg6{grid-template-columns:1fr 1fr}.eg2{grid-template-columns:1fr}
+ .rows{height:200px}.tlsc{-webkit-overflow-scrolling:touch}
+ #exec{padding:14px 4vw}
+ .exw{display:flex;flex-direction:column;gap:8px}.exl,.exr{display:contents}
+ .o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}.o8{order:8}.o9{order:9}.o10{order:10}.o11{order:11}
+ #clock{font-size:clamp(68px,24vw,120px)}
+ .ex-btns button{padding:16px 10px}
+ .ex-hint{display:none}.ex-i{height:auto;min-height:118px}.ex-s{height:auto;min-height:150px}
+}
+@media(max-width:600px){.lbar input{max-width:none;flex:1 1 100%}.hd{flex-wrap:wrap}}
+@media(pointer:coarse){.sm,.pri,.seg button,.tabs button{min-height:40px}.chip{min-height:34px}.step input{height:40px}}
+</style></head><body>
+<header><h1>直播场次导播</h1>
+<nav class="tabs"><button data-mode="lib">① 准备</button><button data-mode="plan">② 编排</button><button data-mode="exec">③ 导播板</button></nav><div id="sum"></div>
+<span class="sp"></span><button class="sm" data-a="undo" title="撤销 Ctrl+Z">↶ 撤销</button><button class="sm" data-a="redo" title="重做 Ctrl+Shift+Z">↷</button>
+<button class="sm" data-a="copy" id="cp">复制速查</button><button class="sm" data-a="export">导出存档</button><button class="sm" data-a="import">导入存档</button><input type="file" id="file" accept=".json" hidden></header>
+
+<main id="plan" class="grid">
+ <aside class="card" id="drawer" hidden><div id="dims"></div></aside>
+ <section class="card">
+  <div class="hd">总时长 <input id="total" type="number" min="20" max="480" step="5"> 分钟
+   <span>开播 <input id="startAt" type="time"></span><button class="pri" data-a="gen">生成场次</button><div class="seg" id="viewseg"></div><span class="sp"></span><select id="tplSel" class="sm"></select><button class="sm" data-a="addloop">+ 添加循环</button></div>
+  <div id="psum"></div><div id="stats"></div><div id="extras"></div><div id="banner"></div><div id="loops"></div>
+ </section>
+ <aside class="card" id="ctx"></aside>
+</main>
+<main id="lib" hidden></main>
+<main id="exec" hidden></main>
+
+<div id="toast" hidden></div>
+<script>
+const KEY='live_planner_v5';
+const DIMS=[
+ {key:'content',grp:'s',title:'内容引擎',opts:['才艺表演','聊天陪伴','搞笑整活','游戏娱乐','生活体验','技能展示','颜值时尚','虚拟/二次元']},
+ {key:'form',grp:'s',title:'出镜形态',opts:['真人出镜','虚拟形象','场景+配音','无人场景']},
+ {key:'relation',grp:'s',title:'关系模型',opts:['观看型','陪伴型','朋友型','偶像型','社群型','对抗应援型']},
+ {key:'motive',grp:'s',title:'受众动机',opts:['放松解压','陪伴倾诉','审美欣赏','竞技刺激','猎奇新鲜','学习获得','社交归属']},
+ {key:'interaction',grp:'s',title:'互动机制',opts:['评论','点赞','投票','任务挑战','连麦','PK','礼物机制']},
+ {key:'scene',grp:'s',title:'场景载体',opts:['室内固定','舞台/场馆','户外定点','户外移动','游戏屏幕','虚拟直播间']},
+ {key:'scale',grp:'s',title:'常态在线规模',single:1,opts:['<50','50-200','200-1000','1000+']},
+ {key:'goal',grp:'x',title:'本场目标',opts:['留存','评论','点赞','关注','加团','音浪','PK票']},
+ {key:'cond',grp:'x',title:'本场条件',opts:['有连麦嘉宾','有PK对手','有福袋奖品','有场控协助']}];
+const STAGES={traffic:'承接',engage:'互动',money:'PK/礼物',reset:'重置'};
+const SC={traffic:'#ff8a3d',engage:'#22a06b',money:'#e5484d',reset:'#6b7280'};
+
+const TPL=[
+ {id:'start',name:'启动循环',share:.15,cap:2,slots:['traffic','engage','reset'],trigger:'开播 / 新流量进入',exit:'互动率形成'},
+ {id:'rel',name:'关系循环',share:.25,cap:3,slots:['engage','engage','reset'],trigger:'在线稳定，需要建立关系',exit:'评论与关注增长放缓'},
+ {id:'value',name:'价值循环',share:.25,cap:3,slots:['traffic','engage','money','reset'],trigger:'互动起势，进入价值兑现',exit:'观众疲劳或进入下一窗口'},
+ {id:'peak',name:'高能循环',share:.25,cap:3,slots:['engage','money','money','reset'],trigger:'在线互动到高点，集中兑现',exit:'PK/礼物峰值完成'},
+ {id:'end',name:'收束循环',share:.10,cap:2,slots:['reset','engage'],trigger:'接近下播',exit:'完成回访与预告'}];
+let n0=0;
+const L=(name,stage,mins,depth,energy,t,e,m,tags,script,x={})=>({id:'L'+(++n0),name,stage,mins,depth,energy,t,e,m,tags,script,kpi:[],scales:[],needs:[],risk:'',track:'main',every:0,sub:[],inst:[],...x});
+const SEED=[
+ L('3秒强钩子 + 今晚悬念','traffic',3,1,4,1,.2,.1,['搞笑整活','才艺表演'],'告诉观众“为什么现在不能划走”。',{kpi:['留存']}),
+ L('爆点才艺片段','traffic',6,2,5,1,.25,.15,['才艺表演','审美欣赏','观看型'],'只上高密度片段，不做长铺垫。',{kpi:['留存']}),
+ L('热门话题 / 争议二选一','traffic',6,2,4,.85,.7,.05,['聊天陪伴','评论'],'抛出争议点，让观众选边打字。',{kpi:['留存','评论']}),
+ L('户外任务钩子','traffic',8,3,4,.9,.6,.05,['户外移动','任务挑战','猎奇新鲜'],'用可预期的结果制造持续观看。',{kpi:['留存']}),
+ L('新人报到点名','engage',5,1,2,.2,1,.1,['评论','陪伴型','朋友型'],'逐个念新人名字，让沉默观众第一次开口。',{kpi:['评论','关注']}),
+ L('二选一投票','engage',5,1,3,.25,1,.1,['投票','评论','社群型'],'低门槛互动，新流量进入后用。',{kpi:['评论']}),
+ L('评论点歌 / 点节目','engage',8,2,3,.3,.95,.35,['才艺表演','评论','偶像型'],'把内容消费变成参与式选择。',{kpi:['评论','音浪']}),
+ L('观众指令挑战','engage',8,3,4,.4,1,.25,['任务挑战','搞笑整活','竞技刺激','游戏娱乐'],'观众决定下一步动作。',{kpi:['评论','点赞']}),
+ L('点赞解锁下一节目','engage',5,2,3,.3,.9,.2,['点赞','社群型'],'说清共同目标，点赞到数就解锁。',{kpi:['点赞']}),
+ L('连麦 / 观众上麦','engage',10,3,3,.25,.9,.15,['连麦','陪伴型','朋友型','陪伴倾诉'],'建立关系，制造不可预测性。',{kpi:['留存','关注'],needs:['有连麦嘉宾']}),
+ L('PK 全流程','money',13,2,5,.4,.7,1,['PK','对抗应援型','竞技刺激'],'目标、对手、赌注一次讲清，按三段推进。',{kpi:['PK票','音浪'],needs:['有PK对手'],sub:[{name:'开局立目标',mins:4},{name:'中盘守塔',mins:6},{name:'末段冲刺',mins:3}],risk:'不要用“不刷礼物就惩罚/威胁”的说法诱导打赏；惩罚内容要合规。'}),
+ L('礼物解锁节目','money',7,2,4,.2,.55,1,['礼物机制','偶像型'],'礼物直接对应一个可感知的回报。',{kpi:['音浪'],risk:'回报要真实明确，不暗示打赏必有额外收益。'}),
+ L('粉丝团集体任务','money',6,3,4,.25,.7,.9,['社群型','社交归属'],'强化群体身份，而不是单次打赏。',{kpi:['加团'],scales:['50-200','200-1000','1000+']}),
+ L('感谢 + 战果复盘','reset',4,1,1,.1,.4,.1,['陪伴型','朋友型'],'点名感谢，让上一轮情绪落地。',{kpi:['留存']}),
+ L('喝水 / 闲聊 / 新人再承接','reset',5,1,1,.25,.3,.05,['聊天陪伴','放松解压'],'降低疲劳，同时承接零散流量。',{kpi:['留存']}),
+ L('下一轮悬念预埋','reset',3,2,2,.5,.25,.05,[],'重新蓄能，不是停机。',{kpi:['留存']}),
+ L('关注 / 加团口播','engage',1,1,2,.1,.4,.3,[],'一句话讲清关注或加团能得到什么。',{track:'cycle',every:15,kpi:['关注','加团']}),
+ L('点赞引导','engage',1,1,3,.1,.6,.1,[],'给一个具体的点赞目标，别只喊“点点赞”。',{track:'cycle',every:10,kpi:['点赞']}),
+ L('福袋 / 抽奖','engage',2,2,4,.3,.7,.2,[],'规则、条件、开奖时间讲清楚。',{track:'cycle',every:30,kpi:['留存','评论'],needs:['有福袋奖品'],risk:'奖品与规则必须真实，参与条件写清楚，按时开奖。'}),
+ L('榜单感谢','reset',1,1,1,.05,.4,.3,[],'点名感谢榜单上的人，维护核心用户。',{track:'cycle',every:20,kpi:['音浪']})];
+
+const INST={
+'3秒强钩子 + 今晚悬念':[['今晚有个没公开的挑战','开头一句话抛悬念，结尾兑现'],['等下有人要被点名','制造被点名的期待'],['先猜我今天遇到了什么','用猜谜拉评论']],
+'爆点才艺片段':[['最拿手的 30 秒','只放一个高光'],['观众点过最多的那段','复用高人气内容'],['反差小才艺','和日常形象反差大的小技能']],
+'热门话题 / 争议二选一':[['冬天先洗头还是先洗澡','生活类争议，门槛低'],['该不该给宠物过生日','情感类，评论更长'],['这周最离谱的一条热搜','结合当天话题']],
+'新人报到点名':[['报家乡 + 一个关键词','便于后面互动'],['报今天的心情分数 1-10','门槛最低']],
+'二选一投票':[['甜粥 vs 咸粥','经典站队'],['早起 vs 熬夜','按作息分队'],['先吃肉 vs 先吃菜','']],
+'评论点歌 / 点节目':[['点一首今晚的歌','按评论区第一个'],['点一个想看的小才艺','票数最高的先来'],['点名要听的老节目','召回老观众']],
+'观众指令挑战':[['观众指挥我做三个动作','每个动作 30 秒'],['评论区出题，我限时回答','限时 10 秒'],['盲选奖励卡','奖励内容提前定好，措辞合规']],
+'点赞解锁下一节目':[['点赞到 N 解锁隐藏才艺','N 按当前在线调整'],['点赞到 N 揭晓今晚悬念','承接开场悬念'],['点赞到 N 换一个造型','视觉变化']],
+'连麦 / 观众上麦':[['随机连一位老观众','关系维护'],['连麦聊 5 分钟话题','提前定题']],
+'礼物解锁节目':[['小礼物解锁一首歌','回报明确'],['累计礼物点亮一个目标','展示进度']],
+'粉丝团集体任务':[['本周集体打卡','设定可完成的目标'],['灯牌换新名字投票','增强归属']],
+'下一轮悬念预埋':[['下一轮要揭晓的东西','只给一个线索'],['预告下一个 PK 对手','制造期待']]};
+const IDEF=()=>({script:'',mins:null,energy:null,depth:null,cost:null,prep:null,rating:3,status:'active',kpi:[],tags:[],scales:[],needs:[],risk:''});
+const fixInst=q=>{const d=IDEF();for(const k in d)if(q[k]===undefined)q[k]=d[k];return q};
+const instOf=name=>(INST[name]||[]).map(a=>fixInst({id:'I'+(++n0),title:a[0],note:a[1]}));
+SEED.forEach(x=>x.inst=instOf(x.name));
+const findInst=(x,id)=>(x.inst||[]).find(q=>q.id===id);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,8);
+const pad=n=>String(n).padStart(2,'0');
+const startMin=()=>{const a=((S&&S.plan&&S.plan.startAt)||'20:00').split(':');return(+a[0]||0)*60+(+a[1]||0)};
+const fmt=m=>{const t=Math.round(startMin()+m)%1440;return pad(Math.floor(t/60))+':'+pad(t%60)};
+const mmss=s=>pad(Math.floor(s/60))+':'+pad(s%60);
+function seed(){return{v:5,lib:JSON.parse(JSON.stringify(SEED)),plan:{profile:{},total:120,loops:[],dirty:false},run:{i:0,left:null,paused:true},mode:'plan'}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===5)return s}catch(_){}return seed()}
+let S=load(),mode=S.mode||'plan';
+S.lib.forEach(x=>{if(!x.inst)x.inst=instOf(x.name);x.inst.forEach(fixInst)});
+let hist=[],hi=-1,_tt;
+const snapStr=()=>JSON.stringify({lib:S.lib,plan:S.plan});
+function snap(){const j=snapStr();if(hist[hi]===j)return;hist=hist.slice(0,hi+1);hist.push(j);if(hist.length>60)hist.shift();hi=hist.length-1}
+function save(ns){S.mode=mode;if(!ns)snap();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}
+function toast(m,u){const t=$('toast');t.innerHTML=esc(m)+(u?'<button data-a="undo">撤销</button>':'');t.hidden=false;clearTimeout(_tt);_tt=setTimeout(()=>t.hidden=true,4500)}
+function undo(d){const k=hi+d;if(k<0||k>=hist.length){toast(d<0?'没有可撤销的操作':'没有可重做的操作');return}
+ hi=k;const o=JSON.parse(hist[hi]);S.lib=o.lib;S.plan=o.plan;save(1);render();toast(d<0?'已撤销':'已重做')}
+const libOf=id=>S.lib.find(x=>x.id===id);
+const sel=()=>Object.values(S.plan.profile).flat();
+
+/* ---------- 生成 ---------- */
+const match=x=>{const s=sel();return(x.tags||[]).reduce((n,t)=>n+(s.includes(t)?1:0),0)};
+function pick(stage,used,cap,round){
+ const cond=S.plan.profile.cond||[],sc=(S.plan.profile.scale||[])[0],goals=S.plan.profile.goal||[];
+ const c=S.lib.filter(x=>x.stage===stage&&x.track!=='cycle'&&(x.needs||[]).every(n=>cond.includes(n))).map(x=>{
+  const over=Math.max(0,x.depth-Math.min(cap,round+1));
+  const sm=sc&&x.scales&&x.scales.length&&!x.scales.includes(sc)?-2:0;
+  const gb=(x.kpi||[]).filter(k=>goals.includes(k)).length*1.5;
+  return{x,s:match(x)+gb+sm-(used[x.id]||0)*3-over*2+Math.random()*.5}}).sort((a,b)=>b.s-a.s);
+ return c[0]&&c[0].x}
+let genTaken=null;
+function eff(x,id){const q=id&&findInst(x,id);if(!q)return x;
+ const u=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
+ return{...x,instTitle:q.title,mins:q.mins||x.mins,energy:q.energy||x.energy,depth:q.depth||x.depth,
+  kpi:(q.kpi&&q.kpi.length)?q.kpi:x.kpi,scales:(q.scales&&q.scales.length)?q.scales:x.scales,needs:u(x.needs,q.needs),tags:u(x.tags,q.tags),
+  risk:[x.risk,q.risk].filter(Boolean).join('；'),script:q.script||x.script}}
+function setUse(f,id,tog){f.s.use=tog&&f.s.use===id?null:id;const q=f.s.use&&findInst(libOf(f.s.lib),f.s.use);if(q&&q.mins)f.s.mins=q.mins}
+function recFor(x){const cond=S.plan.profile.cond||[],sc=(S.plan.profile.scale||[])[0],goals=S.plan.profile.goal||[],sl=sel();
+ const ins=(x.inst||[]).filter(q=>(q.status||'active')==='active'&&(q.needs||[]).every(n=>cond.includes(n)));
+ if(!ins.length)return[];
+ const T=genTaken||new Set(S.plan.loops.flatMap(l=>l.rounds.flatMap(r=>r.steps.flatMap(z=>[...(z.rec||[]),z.use]))));
+ const small=sc==='<50'||sc==='50-200';
+ const ids=ins.map(q=>({q,v:(q.tags||[]).filter(t=>sl.includes(t)).length+(q.kpi||[]).filter(k=>goals.includes(k)).length*1.5
+  +(sc&&q.scales&&q.scales.length&&!q.scales.includes(sc)?-2:0)+((q.rating||3)-3)*.5-(T.has(q.id)?2:0)-((q.prep||1)-1)*.3-(small&&q.cost>=3?1:0)+Math.random()*.5}))
+  .sort((a,b)=>b.v-a.v).slice(0,3).map(o=>o.q.id);
+ ids.forEach(id=>T.add(id));return ids}
+const mk=x=>({id:uid(),lib:x.id,mins:x.mins,rec:recFor(x),use:null});
+function stepInst(x,s,raw){const sep=raw?'　':' ｜',E=raw?(v=>v):esc;
+ if(s.use){const q=findInst(x,s.use);return q?sep+'选用：'+E(q.title):''}
+ const t=(s.rec||[]).map(id=>findInst(x,id)).filter(Boolean).map(q=>q.title);return t.length?sep+'推荐：'+E(t.join(' / ')):''}
+function genLoop(t,used,total){
+ const budget=total*t.share;
+ const est=t.slots.reduce((a,st)=>{const l=S.lib.filter(x=>x.stage===st&&x.track!=='cycle');return a+(l.length?l.reduce((s,x)=>s+x.mins,0)/l.length:4)},0);
+ const n=Math.max(1,Math.round(budget/est)),rounds=[];
+ for(let r=0;r<n;r++){const steps=[];t.slots.forEach(st=>{const x=pick(st,used,t.cap,r);if(x){used[x.id]=(used[x.id]||0)+1;steps.push(mk(x))}});rounds.push({steps})}
+ return{id:uid(),tpl:t.id,title:t.name,trigger:t.trigger,exit:t.exit,rounds}}
+function usedOf(skip){const u={};S.plan.loops.forEach(l=>{if(l.id!==skip)l.rounds.forEach(r=>r.steps.forEach(s=>u[s.lib]=(u[s.lib]||0)+1))});return u}
+function fill(used){let g=0;const tot=()=>sheet().reduce((a,r)=>a+r.s.mins,0);
+ while(tot()<S.plan.total-3&&g<9){const Lp=S.plan.loops[1+g%3];g++;const t=TPL.find(x=>x.id===Lp.tpl),steps=[];
+  t.slots.forEach(st=>{const x=pick(st,used,t.cap,Lp.rounds.length);if(x){used[x.id]=(used[x.id]||0)+1;steps.push(mk(x))}});
+  if(steps.length&&tot()+steps.reduce((a,q)=>a+q.mins,0)<=S.plan.total+4)Lp.rounds.push({steps})}}
+function generate(){genTaken=new Set();const used={};S.plan.loops=TPL.map(t=>genLoop(t,used,S.plan.total));fill(used);genTaken=null;S.plan.dirty=false;S.run={i:0,left:null,paused:true};commit()}
+
+/* ---------- 派生时间表 ---------- */
+function cycles(){const cond=S.plan.profile.cond||[],last=sheet().slice(-1)[0],tot=last?last.end:S.plan.total;
+ return S.lib.filter(x=>x.track==='cycle'&&x.every>0&&(x.needs||[]).every(n=>cond.includes(n))).map(x=>({x,at:Array.from({length:Math.max(0,Math.floor((tot-1)/x.every))},(_,i)=>(i+1)*x.every)}))}
+function sheet(){let at=0;const out=[];
+ S.plan.loops.forEach(Lp=>Lp.rounds.forEach((R,ri)=>R.steps.forEach(s=>{
+  const x0=libOf(s.lib)||{name:'(节目已删除)',stage:'reset',energy:1,t:0,e:0,m:0,script:'',tags:[]},x=eff(x0,s.use);
+  out.push({s,x,L:Lp,ri,start:at,end:at+s.mins});at+=s.mins})));
+ return out}
+function findStep(lid,sid){const Lp=S.plan.loops.find(l=>l.id===lid);if(!Lp)return;
+ for(const R of Lp.rounds){const i=R.steps.findIndex(s=>s.id===sid);if(i>=0)return{Lp,R,i,s:R.steps[i]}}}
+
+/* ---------- 渲染 ---------- */
+function commit(){save();render()}
+function renderSum(){
+ const sh=sheet(),tot=sh.length?sh[sh.length-1].end:0,P=S.plan,gs=P.profile.goal||[],cy=cycles();
+ const cov=gs.filter(g=>sh.some(r=>(r.x.kpi||[]).includes(g))||cy.some(c=>(c.x.kpi||[]).includes(g))).length;
+ const rk=new Set(sh.map(r=>r.x.risk).concat(cy.map(c=>c.x.risk)).filter(Boolean)).size;
+ const need=sh.filter(r=>{const b=libOf(r.s.lib);return b&&b.inst&&b.inst.length}).length,done=sh.filter(r=>r.s.use).length;
+ $('sum').innerHTML=`<span class="pill ${Math.abs(tot-P.total)>8?'w':''}">${tot}/${P.total}′</span><span class="pill">${fmt(0)}–${fmt(tot)}</span>${gs.length?`<span class="pill ${cov<gs.length?'w':''}">目标 ${cov}/${gs.length}</span>`:''}<span class="pill ${rk?'w':''}">⚠ ${rk}</span><span class="pill">实例 ${done}/${need}</span>`}
+function render(){
+ renderSum();
+ document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
+ ['plan','lib','exec'].forEach(m=>$(m).hidden=m!==mode);
+ if(mode==='plan')renderPlan();else if(mode==='lib')renderLib();else renderExec()}
+
+let tlSel=null;
+function timeline(sh){
+ const tot=sh.length?sh[sh.length-1].end:1,W=Math.max(520,($('loops').clientWidth||1000)-52),pxm=Math.max(9,W/tot),cy=cycles(),step=pxm>=18?5:10;
+ const base=startMin(),gap=50/pxm,tl=[];
+ for(let t=(step-base%step)%step;t<=tot;t+=step)if(t>=gap&&tot-t>=gap)tl.push(t);
+ const ticks=tl.map(t=>`<div class="tkh" style="left:${t*pxm}px">${fmt(t)}</div>`).join('');
+ const grid=tl.map(t=>`<div class="gl" style="left:${t*pxm}px"></div>`).join('');
+ const edges=`<div class="edge" style="left:0"></div><div class="edge" style="left:${tot*pxm}px"></div><div class="elab s" style="left:0">开播 ${fmt(0)}</div><div class="elab e" style="left:${tot*pxm}px">下播 ${fmt(tot)} · 共 ${tot} 分钟</div>`;
+ const bands=S.plan.loops.map(Lp=>{const rs=sh.filter(r=>r.L===Lp);if(!rs.length)return'';const a=rs[0].start,b=rs[rs.length-1].end;
+  return`<button class="lbh ${tlSel&&tlSel.t==='L'&&tlSel.id===Lp.id?'on':''}" data-a="tlsel" data-t="L" data-id="${Lp.id}" style="left:${a*pxm}px;width:${(b-a)*pxm-2}px">${esc(Lp.title.replace('循环',''))}</button>`}).join('');
+ const blocks=sh.map((r,i)=>{const nr=(r.s.rec||[]).length,ib=r.s.use?'<u class="ib">✓</u>':nr?`<u class="ib">◆${nr}</u>`:'';const on=tlSel&&tlSel.t==='S'&&tlSel.id===r.s.id,w=r.s.mins*pxm-2,pv=sh[i-1],first=!pv||pv.L!==r.L||pv.ri!==r.ri;
+  return`<button class="bkh s-${r.x.stage} ${on?'on':''} ${first&&r.ri>0?'rf':''} ${w<64?'nar':''}" data-a="tlsel" data-t="S" data-id="${r.s.id}" style="left:${r.start*pxm}px;width:${w}px" title="${esc(r.x.name)} · ${r.s.mins}分钟"><span class="bg">${ib}<b>${esc(r.x.instTitle||r.x.name)}</b></span><em>${r.s.mins}′</em></button>`}).join('');
+ const rb=S.plan.loops.flatMap(Lp=>Lp.rounds.map((R,ri)=>{const rs=sh.filter(r=>r.L===Lp&&r.ri===ri);if(!rs.length)return'';const a=rs[0].start,b=rs[rs.length-1].end;
+  return`<button class="rdb ${tlSel&&tlSel.t==='R'&&tlSel.id===Lp.id&&tlSel.r===ri?'on':''}" data-a="tlsel" data-t="R" data-id="${Lp.id}" data-r="${ri}" style="left:${a*pxm}px;width:${(b-a)*pxm-2}px">第${ri+1}轮 · ${b-a}′</button>`})).join('');
+ const lanes=cy.map(c=>`<div class="lane">${c.at.map(t=>`<span class="cdh" title="${esc(c.x.name)} ${fmt(t)}" style="left:${t*pxm-8}px">${esc(c.x.name[0])}</span>`).join('')}</div>`).join('');
+ const leg=cy.map(c=>`<span><b class="cdh st">${esc(c.x.name[0])}</b> ${esc(c.x.name)} 每${c.x.every}分</span>`).join('　');
+ return`<div><div class="mu tlleg">${leg}</div><div class="tlsc"><div class="tlw ${tlSel&&tlSel.t==='S'?'hs':''}" style="width:${tot*pxm}px">${grid}${edges}<div class="rowb">${bands}</div><div class="rowd">${rb}</div><div class="rows">${blocks}</div>${lanes}<div class="rowr">${ticks}</div></div></div></div>`}
+function tlPanel(sh){
+ const hint='<div class="mu">点击时间轴上的节目，或上方的循环条，在这里调整。</div>';
+ if(!tlSel)return hint;
+ const cell=(t,h)=>`<div><div class="gt">${t}</div>${h}</div>`;
+ const lb=(Lp,ri)=>cell('所属循环：'+esc(Lp.title),`<div class="pbtn"><button class="sm" data-a="addround" data-l="${Lp.id}">+ 加一轮</button>${ri!=null?`<button class="sm" data-a="rmround" data-l="${Lp.id}" data-r="${ri}">删除本轮</button>`:''}<button class="sm" data-a="reroll" data-l="${Lp.id}">重抽本环</button><button class="sm" data-a="rmloop" data-l="${Lp.id}">删除循环</button></div>`);
+ if(tlSel.t==='L'){const Lp=S.plan.loops.find(l=>l.id===tlSel.id);if(!Lp)return hint;
+  return`<div class="pg2">${cell(esc(Lp.title),`<div class="mu">触发：${esc(Lp.trigger)}<br>退出：${esc(Lp.exit)}<br>共 ${Lp.rounds.length} 轮</div>`)}${lb(Lp,null)}</div>`}
+ if(tlSel.t==='R'){const Lp=S.plan.loops.find(l=>l.id===tlSel.id),R=Lp&&Lp.rounds[tlSel.r];if(!R)return hint;
+  const m=R.steps.reduce((a,q)=>a+q.mins,0);
+  return`<div class="pg2">${cell(`第 ${tlSel.r+1} 轮`,`<div class="mu">${esc(Lp.title)} · ${R.steps.length} 个节目 · ${m} 分钟</div>`)}${lb(Lp,tlSel.r)}</div>`}
+ const r=sh.find(q=>q.s.id===tlSel.id);if(!r)return hint;
+ const x=r.x,main=S.lib.filter(q=>q.track!=='cycle'),opt=a=>a.map(q=>`<option value="${q.id}">${esc(q.name)}</option>`).join('');
+ const at=`data-l="${r.L.id}" data-s="${r.s.id}"`,base=libOf(r.s.lib)||x;
+ const ictx=q=>{const e=eff(base,q.id);return`<button class="ic ${r.s.use===q.id?'on':''}" data-a="useinst" ${at} data-id="${q.id}"><b>${esc(q.title)}</b><span class="mu">${esc(q.note)}</span><span class="im"><i>⏱ ${e.mins}′</i><i>⚡ ${e.energy}</i><i>★ ${q.rating||3}</i></span>${(e.kpi||[]).length?`<span class="ik">${e.kpi.map(k=>`<u>${k}</u>`).join('')}</span>`:''}</button>`};
+ return`<div class="pg2">
+ ${cell(`<span class="bd s-${x.stage}" style="display:inline-block;padding:2px 10px">${STAGES[x.stage]}</span>`,`<b class="pt">${esc(x.name)}</b><div class="mu">${fmt(r.start)}–${fmt(r.end)} · 第 ${r.ri+1} 轮 · ${esc(r.L.title)}</div>`)}
+ ${cell('时长',`<div class="pbtn"><button class="sm" data-a="smin" data-d="-1" ${at}>−</button><input type="number" min="1" max="60" value="${r.s.mins}" data-min="1" ${at} style="width:60px"><button class="sm" data-a="smin" data-d="1" ${at}>+</button><span class="mu">分钟</span></div>`)}
+ ${cell('位置与删除',`<div class="pbtn"><button class="sm" data-a="up" ${at}>← 前移</button><button class="sm" data-a="down" ${at}>后移 →</button><button class="sm danger" data-a="rmstep" ${at}>删除</button></div>`)}
+ ${cell('替换为（同阶段）',`<div class="pbtn"><select id="rp">${opt(main.filter(q=>q.stage===x.stage))}</select><button class="sm" data-a="repl" ${at}>替换</button></div>`)}
+ ${cell('在其后插入',`<div class="pbtn"><select id="ins">${opt(main)}</select><button class="sm" data-a="insaft" ${at}>插入</button></div>`)}
+ ${cell('内容实例（点卡片选用）',(x.inst||[]).length?`<div class="icards">${[...new Set([...(r.s.use?[r.s.use]:[]),...(r.s.rec||[])])].map(id=>{const q=findInst(base,id);return q?ictx(q):''}).join('')}</div><div class="pbtn" style="margin-top:8px"><button class="sm" data-a="rerec" ${at}>换一批</button><select id="ia">${x.inst.map(q=>`<option value="${q.id}">${esc(q.title)}</option>`).join('')}</select><button class="sm" data-a="useany" ${at}>选用</button></div><div class="pbtn" style="margin-top:6px"><button class="sm" data-a="gotolib" data-id="${base.id}" data-q="${r.s.use||''}">在节目库编辑实例</button></div>`:`<div class="mu">这个类型还没有实例。</div><div class="pbtn" style="margin-top:6px"><button class="sm" data-a="gotolib" data-id="${base.id}" data-q="">去节目库添加</button></div>`)}
+ ${cell('话术',`<div class="mu" style="color:var(--ink)">${esc(x.script)}</div>${x.sub&&x.sub.length?`<div class="mu">含：${esc(x.sub.map(q=>q.name+' '+q.mins).join(' / '))}</div>`:''}${x.risk?`<div class="mu" style="color:#b42318">⚠ ${esc(x.risk)}</div>`:''}`)}
+ ${lb(r.L,r.ri)}</div>`}
+let dimOpen={content:true,goal:true},drawer=false;
+function renderPlan(){
+ const view=S.view||'tl';
+ $('plan').className='grid'+(drawer?' dr':'');$('drawer').hidden=!drawer;
+ const cov=new Set([...S.lib.flatMap(x=>[...(x.tags||[]),...(x.kpi||[]),...(x.needs||[])]),...DIMS.find(q=>q.key==='scale').opts]),P0=S.plan.profile,all0=sel();
+ $('dims').innerHTML=`<div class="hd">主播画像<span class="mu">${all0.length?'已选 '+all0.length+' 项':'未选'}</span><span class="sp"></span>${all0.length?'<button class="sm" data-a="clr">清空</button>':''}</div>
+ <div class="chips" style="margin-bottom:8px">${DIMS.flatMap(d=>(P0[d.key]||[]).map(v=>`<button class="chip on" data-a="chip" data-dim="${d.key}" data-v="${v}">${v} ×</button>`)).join('')||'<span class="mu">不选也可以，所有节目同等考虑。</span>'}</div>`+
+ DIMS.map((d,di)=>{const v=P0[d.key]||[],o=dimOpen[d.key];return(di===0||DIMS[di-1].grp!==d.grp?`<div class="gh">${d.grp==='s'?'稳定画像（设一次）':'本场参数（每场调整）'}</div>`:'')+`<button class="dh ${o?'open':''}" data-a="dimtog" data-k="${d.key}" aria-expanded="${!!o}"><b>${d.title}</b><span class="mu">${esc(v.join('、'))}</span>${v.length?`<em>${v.length}</em>`:''}<i>▾</i></button>${o?`<div class="dbody"><div class="chips">${d.opts.map(x=>`<button class="chip ${v.includes(x)?'on':''} ${cov.has(x)?'':'noeff'}" data-a="chip" data-dim="${d.key}" data-v="${x}" ${cov.has(x)?'':'title="节目库里暂无节目适配这个选项"'}>${x}</button>`).join('')}</div></div>`:''}`}).join('')+`<p class="mu" style="margin-top:8px">虚线浅色的选项：节目库里还没有节目适配，暂时不起作用。</p>`;
+ $('total').value=S.plan.total;$('startAt').value=S.plan.startAt||'20:00';
+ $('viewseg').innerHTML=`<button data-a="view" data-v="tl" class="${view==='tl'?'on':''}">时间轴</button><button data-a="view" data-v="list" class="${view==='list'?'on':''}">列表</button>`;
+ $('tplSel').innerHTML=TPL.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
+ $('banner').innerHTML=S.plan.dirty&&S.plan.loops.length?`<div class="banner">画像已修改，当前场次未更新。<button class="sm" data-a="gen">按新画像重新生成</button></div>`:'';
+ const sh=sheet(),tot=sh.length?sh[sh.length-1].end:0,st={};sh.forEach(r=>st[r.s.id]=r);
+ let T=0,E=0,M=0;sh.forEach(r=>{T+=r.x.t*r.s.mins;E+=r.x.e*r.s.mins;M+=r.x.m*r.s.mins});const sum=T+E+M||1;
+ const pc=v=>Math.round(v/sum*100);
+ const cy=cycles(),gs=S.plan.profile.goal||[];
+ const gl=gs.length?`<div class="mu">本场目标覆盖：${gs.map(g=>{const n=sh.filter(r=>(r.x.kpi||[]).includes(g)).length+cy.filter(c=>(c.x.kpi||[]).includes(g)).length;return`<b style="color:${n?'inherit':'#b42318'}">${g} ${n} 处</b>`}).join('，')}</div>`:'';
+ const svg=tot?`<svg viewBox="0 0 600 54" width="100%" height="54" role="img" aria-label="能量曲线">${sh.map(r=>`<rect x="${r.start/tot*600}" y="${54-r.x.energy/5*50}" width="${Math.max(1,r.s.mins/tot*600-1)}" height="${r.x.energy/5*50}" fill="${SC[r.x.stage]}"/>`).join('')}</svg>`:'';
+ $('stats').innerHTML=`<div class="mu">实际 <b>${tot}</b> 分钟（目标 ${S.plan.total}）· ${S.plan.loops.length} 个循环 · ${sh.length} 个动作 · 高能 ${sh.filter(r=>r.x.energy>=4).length}</div>
+  <div class="bar"><i style="width:${pc(T)}%;background:var(--traffic)"></i><i style="width:${pc(E)}%;background:var(--engage)"></i><i style="width:${pc(M)}%;background:var(--money)"></i></div>
+  <div class="mu">流量 ${pc(T)}% · 互动 ${pc(E)}% · 变现 ${pc(M)}% 　下图：各动作能量（高度）与阶段（颜色）</div>${gl}${view==='tl'?'':svg}`;
+ const rk=[...new Set(sh.map(r=>r.x.risk).concat(cy.map(c=>c.x.risk)).filter(Boolean))];
+ $('extras').innerHTML=(cy.length&&view!=='tl'?`<details class="xt" open><summary>周期动作（叠加在主线上，不占主线时间）</summary>${cy.map(c=>`<div class="xr"><b>${esc(c.x.name)}</b> <span class="mu">每 ${c.x.every} 分钟 · ${c.x.mins} 分钟 · ${c.at.map(fmt).join(' ')}</span><div class="mu">${esc(c.x.script)}</div></div>`).join('')}</details>`:'')+(rk.length?`<details class="xt"><summary>合规提醒（${rk.length}）</summary>${rk.map(r=>`<div class="xr mu">· ${esc(r)}</div>`).join('')}</details>`:'');
+ const hit=x=>(x.tags||[]).filter(t=>sel().includes(t));
+ $('psum').innerHTML=drawer?'':`<div class="psum"><span class="mu">画像</span>${DIMS.flatMap(d=>(S.plan.profile[d.key]||[]).map(v=>`<button class="chip on" data-a="chip" data-dim="${d.key}" data-v="${v}">${v} ×</button>`)).join('')||'<span class="mu">未选择（所有节目同等考虑）</span>'}<button class="sm" data-a="drawer">编辑画像</button></div>`;
+ if(drawer)$('psum').innerHTML='<div class="psum"><button class="sm" data-a="drawer">收起画像</button></div>';
+ $('ctx').innerHTML=tlPanel(sh);
+ $('loops').innerHTML=view==='tl'&&S.plan.loops.length?timeline(sh):S.plan.loops.length?S.plan.loops.map(Lp=>`<div class="loop">
+  <div class="lh"><div><b>${esc(Lp.title)}</b><div class="mu">触发：${esc(Lp.trigger)}｜退出：${esc(Lp.exit)}</div></div>
+  <div><button class="sm" data-a="addround" data-l="${Lp.id}">+ 加一轮</button> <button class="sm" data-a="reroll" data-l="${Lp.id}">重抽本环</button> <button class="sm" data-a="rmloop" data-l="${Lp.id}" aria-label="删除循环">×</button></div></div>
+  ${Lp.rounds.map((R,ri)=>`<div class="rd"><div class="rh"><span class="mu">第 ${ri+1} 轮 · ${R.steps.reduce((a,q)=>a+q.mins,0)} 分钟</span><button class="sm" data-a="rmround" data-l="${Lp.id}" data-r="${ri}">删除本轮</button></div>${R.steps.map(s=>{const r=st[s.id],x=r.x,h=hit(x);return`<div class="step">
+   <span class="mu">${fmt(r.start)}</span><span class="bd s-${x.stage}">${STAGES[x.stage]}</span>
+   <div><b>${esc(x.name)}</b><div class="mu">${esc(x.script)}${x.sub&&x.sub.length?' ｜含：'+esc(x.sub.map(q=>q.name+' '+q.mins).join(' / ')):''}${h.length?' ｜命中：'+esc(h.join('、')):''}${stepInst(x,s)}</div></div>
+   <input type="number" min="1" max="60" value="${s.mins}" data-min="1" data-l="${Lp.id}" data-s="${s.id}" aria-label="分钟">
+   <span class="acts"><button class="sm" data-a="up" data-l="${Lp.id}" data-s="${s.id}">↑</button> <button class="sm" data-a="down" data-l="${Lp.id}" data-s="${s.id}">↓</button> <button class="sm" data-a="rmstep" data-l="${Lp.id}" data-s="${s.id}">×</button></span></div>`}).join('')}</div>`).join('')}
+  <div class="add"><select id="add-${Lp.id}">${S.lib.filter(x=>x.track!=='cycle').map(x=>`<option value="${x.id}">[${STAGES[x.stage]}] ${esc(x.name)}</option>`).join('')}</select><button class="sm" data-a="addstep" data-l="${Lp.id}">加到末轮</button></div></div>`).join(''):'<p class="mu">先在左侧选主播画像（可不选），设好总时长，再点“生成场次”。</p>'}
+
+const num=(f,lb,v,mn,mx,sp)=>`<label>${lb}<input type="number" data-f="${f}" value="${v}" min="${mn}" max="${mx}" step="${sp}"></label>`;
+let libSel=null,libQ='',libF='all',tagOpen=false;
+const tem=x=>`<i style="width:${x.t*100}%;background:var(--traffic)"></i><i style="width:${x.e*100}%;background:var(--engage)"></i><i style="width:${x.m*100}%;background:var(--money)"></i>`;
+function renderLib(){
+ if(!libOf(libSel))libSel=S.lib[0]&&S.lib[0].id;
+ const cnt=k=>k==='all'?S.lib.length:S.lib.filter(x=>x.stage===k).length;
+ $('lib').innerHTML=`<div class="lbar"><input id="libq" type="search" placeholder="搜索类型、话术、标签" value="${esc(libQ)}"><div class="seg">${[['all','全部'],...Object.entries(STAGES)].map(([k,v])=>`<button data-a="lf" data-v="${k}" class="${libF===k?'on':''}">${v} ${cnt(k)}</button>`).join('')}</div><button class="pri" data-a="addlib">+ 新增类型</button><span class="mu">◆ = 内容实例数量</span></div><div class="lsplit"><div id="libList"></div><div id="libMid"><div id="libEd"></div><div id="insEd"></div></div><div id="libInst"></div></div>`;
+ renderLibList();renderLibEd();renderLibInst();renderInstEd()}
+function renderLibList(){
+ const q=libQ.trim().toLowerCase();
+ const rows=S.lib.filter(x=>(libF==='all'||x.stage===libF)&&(!q||(x.name+x.script+(x.tags||[]).join(' ')).toLowerCase().includes(q)));
+ $('libList').innerHTML=Object.keys(STAGES).map(k=>{const g=rows.filter(x=>x.stage===k);if(!g.length)return'';
+  return`<div class="lg"><div class="lgh"><i style="background:${SC[k]}"></i>${STAGES[k]}<span>${g.length}</span></div>${g.map(x=>`<button class="lr ${x.id===libSel?'on':''}" data-a="pick" data-id="${x.id}"><b>${esc(x.name)}</b><span class="mu">${x.track==='cycle'?'每'+x.every+'分':x.mins+'分'} · ◆${(x.inst||[]).length}</span><span class="tem">${tem(x)}</span></button>`).join('')}</div>`}).join('')||'<p class="mu">没有匹配的节目。</p>'}
+function renderLibEd(){
+ const x=libOf(libSel);if(!x){$('libEd').innerHTML='';return}
+ const cyc=x.track==='cycle';
+ const KPIS=DIMS.find(q=>q.key==='goal').opts,SCL=DIMS.find(q=>q.key==='scale').opts,CND=DIMS.find(q=>q.key==='cond').opts;
+ const nm=(f,lb,mn,mx)=>`<label>${lb}<input type="number" data-f="${f}" value="${x[f]}" min="${mn}" max="${mx}" step="1"></label>`;
+ const sl=(f,lb,c)=>`<label class="sl"><span>${lb}<output>${(+x[f]).toFixed(2)}</output></span><input type="range" min="0" max="1" step=".05" value="${x[f]}" data-f="${f}" style="accent-color:${c}"></label>`;
+ const ac=(f,o)=>`<div class="chips">${o.map(v=>`<button class="chip ${(x[f]||[]).includes(v)?'on':''}" data-a="arr" data-f="${f}" data-v="${v}">${v}</button>`).join('')}</div>`;
+ const tb=(v,lb,on)=>`<button data-a="trk" data-v="${v}" class="${on?'on':''}">${lb}</button>`;
+ $('libEd').innerHTML=`<div class="item ed" data-id="${x.id}">
+  <div class="erow"><input class="ed-name" data-f="name" value="${esc(x.name)}" aria-label="类型名称"><button class="sm danger2" data-a="dellib" data-id="${x.id}">删除</button></div>
+  <div class="erow"><div class="seg sm2 stg">${Object.entries(STAGES).map(([k,v])=>`<button data-a="stg" data-v="${k}" class="${x.stage===k?'on':''}" style="${x.stage===k?'background:'+SC[k]:''}">${v}</button>`).join('')}</div><div class="seg sm2">${tb('main','主线节目',!cyc)}${tb('cycle','周期动作',cyc)}</div>${cyc?`<div class="eg" style="width:110px">${nm('every','每隔（分钟）',1,120)}</div>`:''}</div>
+  <div class="eg eg3">${nm('mins','分钟',1,60)}${nm('depth','深度 1-3',1,3)}${nm('energy','能量 1-5',1,5)}</div>
+  <div class="eg eg3">${sl('t','流量权重','#ff8a3d')}${sl('e','互动权重','#22a06b')}${sl('m','变现权重','#e5484d')}</div>
+  <div><div class="gt">驱动指标</div>${ac('kpi',KPIS)}</div>
+  <div class="eg eg2"><div><div class="gt">适用在线规模（不选 = 不限）</div>${ac('scales',SCL)}</div><div><div class="gt">需要的本场条件</div>${ac('needs',CND)}</div></div>
+  <div class="eg eg3"><label>话术<textarea data-f="script" placeholder="怎么做 / 口播提示">${esc(x.script)}</textarea></label><label>复合步骤（名称|分钟，每行一步）<textarea data-f="sub">${esc((x.sub||[]).map(q=>q.name+'|'+q.mins).join('\n'))}</textarea></label><label>风险提示（合规 / 措辞）<textarea data-f="risk">${esc(x.risk||'')}</textarea></label></div>
+  <details id="tagdet" ${tagOpen?'open':''}><summary>适配标签（${(x.tags||[]).length}）：${esc((x.tags||[]).join('、'))||'无'}</summary>${DIMS.filter(d=>!['goal','cond','scale'].includes(d.key)).map(d=>`<div class="sec">${d.title}</div><div class="chips">${d.opts.map(o=>`<button class="chip ${(x.tags||[]).includes(o)?'on':''}" data-a="tag" data-v="${o}">${o}</button>`).join('')}</div>`).join('')}</details></div>`}
+let insSel=null;
+function curIns(x){const ins=x.inst||[];if(!ins.find(q=>q.id===insSel))insSel=ins[0]?ins[0].id:null;return findInst(x,insSel)}
+function icard(x,q){const e=eff(x,q.id),st=q.status||'active';
+ return`<button class="ic ${q.id===insSel?'on':''} ${st!=='active'?'dim':''}" data-a="isel" data-id="${q.id}"><b>${esc(q.title)}</b><span class="mu">${esc(q.note)}</span><span class="im"><i>⏱ ${e.mins}′</i><i>⚡ ${e.energy}</i><i>★ ${q.rating||3}</i>${st!=='active'?`<i>${st==='draft'?'草稿':'停用'}</i>`:''}</span>${(e.kpi||[]).length?`<span class="ik">${e.kpi.map(k=>`<u>${k}</u>`).join('')}</span>`:''}</button>`}
+function renderLibInst(){
+ const x=libOf(libSel);if(!x){$('libInst').innerHTML='';return}
+ const ins=x.inst=x.inst||[];curIns(x);
+ $('libInst').innerHTML=`<div class="pane"><div class="hd">内容实例库<span class="mu">${ins.length}</span><span class="sp"></span><button class="pri" data-a="addinst">+ 新增</button></div><div class="mu" style="margin-bottom:8px">「${esc(x.name)}」下的具体内容。生成场次时会结合画像、目标、规模为它推荐几个。</div><div class="icards">${ins.map(q=>icard(x,q)).join('')||'<div class="mu">还没有实例，点右上角新增。</div>'}</div></div>`}
+function renderInstEd(){
+ const x=libOf(libSel);if(!x){$('insEd').innerHTML='';return}
+ const q=curIns(x);if(!q){$('insEd').innerHTML='<div class="pane mu">这个类型还没有实例。在右侧点“+ 新增”。</div>';return}
+ const KP=DIMS.find(d=>d.key==='goal').opts,SC2=DIMS.find(d=>d.key==='scale').opts,CD=DIMS.find(d=>d.key==='cond').opts;
+ const nf=(f,lb,mn,mx,ph)=>`<label>${lb}<input type="number" data-iid="${q.id}" data-if="${f}" value="${q[f]??''}" min="${mn}" max="${mx}" placeholder="${ph}"></label>`;
+ const tx=(f,lb,ph)=>`<label>${lb}<input data-iid="${q.id}" data-if="${f}" value="${esc(q[f])}" placeholder="${ph||''}"></label>`;
+ const ta=(f,lb,ph)=>`<label>${lb}<textarea data-iid="${q.id}" data-if="${f}" placeholder="${ph}">${esc(q[f])}</textarea></label>`;
+ const ch=(f,o)=>`<div class="chips">${o.map(v=>`<button class="chip ${(q[f]||[]).includes(v)?'on':''}" data-a="iarr" data-f="${f}" data-v="${v}">${v}</button>`).join('')}</div>`;
+ const st=q.status||'active';
+ $('insEd').innerHTML=`<div class="pane ied">
+  <div class="erow"><b>实例编辑</b><div class="seg sm2">${[['active','可用'],['draft','草稿'],['off','停用']].map(([v,l])=>`<button data-a="istat" data-v="${v}" class="${st===v?'on':''}">${l}</button>`).join('')}</div><span class="sp"></span><button class="sm danger2" data-a="delinst" data-id="${q.id}">删除实例</button></div>
+  <div class="eg eg2">${tx('title','名称')}${tx('note','玩法 / 素材 / 备注')}</div>
+  <div class="eg eg6">${nf('mins','时长(分)',1,60,'继承 '+x.mins)}${nf('energy','能量 1-5',1,5,'继承 '+x.energy)}${nf('depth','深度 1-3',1,3,'继承 '+x.depth)}${nf('cost','参与成本 1-3',1,3,'1')}${nf('prep','准备成本 1-3',1,3,'1')}${nf('rating','自评效果 1-5',1,5,'3')}</div>
+  <div class="eg eg2">${ta('script','话术（空 = 沿用类型）','具体怎么说')}${ta('risk','风险提示（叠加在类型之上）','合规 / 措辞')}</div>
+  <div class="eg eg3"><div><div class="gt">驱动指标（空 = 沿用）</div>${ch('kpi',KP)}</div><div><div class="gt">适用规模（空 = 不限）</div>${ch('scales',SC2)}</div><div><div class="gt">额外需要的条件</div>${ch('needs',CD)}</div></div>
+  <details><summary>内容标签（${(q.tags||[]).length}）：${esc((q.tags||[]).join('、'))||'无'}</summary>${DIMS.filter(d=>!['goal','cond','scale'].includes(d.key)).map(d=>`<div class="sec">${d.title}</div>${ch('tags',d.opts)}`).join('')}</details></div>`}
+function execInst(r){const x=r.x,ins=x.inst||[];if(!ins.length)return'';
+ const ids=r.s.rec&&r.s.rec.length?r.s.rec:ins.slice(0,3).map(q=>q.id),at=`data-l="${r.L.id}" data-s="${r.s.id}"`,cur=r.s.use&&findInst(x,r.s.use);
+ return`<div class="ex-inst">${ids.map(id=>{const q=findInst(x,id);return q?`<button class="${r.s.use===id?'on':''}" data-a="useinst" ${at} data-id="${id}">${esc(q.title)}</button>`:''}).join('')}</div>${cur&&cur.note?`<div class="ex-note">${esc(cur.note)}</div>`:''}`}
+function miniHtml(sh){const loops=[...new Set(sh.map(r=>r.L))];
+ return`<div class="mini">${sh.map((q,i)=>`<button class="mseg s-${q.x.stage} ${i===S.run.i?'on':''}" data-a="jump" data-i="${i}" style="flex:${q.s.mins}" title="${fmt(q.start)} ${esc(q.x.instTitle||q.x.name)}"></button>`).join('')}</div><div class="mini2">${loops.map(L=>`<span style="flex:${sh.filter(r=>r.L===L).reduce((a,r)=>a+r.s.mins,0)}">${esc(L.title.replace('循环',''))}</span>`).join('')}</div>`}
+function renderExec(){
+ const sh=sheet(),r=sh[S.run.i];
+ if(!r){$('exec').innerHTML='<p>还没有场次。请先到“编排”生成。</p>';return}
+ const nx=sh.slice(S.run.i+1,S.run.i+4);
+ const sub=r.x.sub&&r.x.sub.length?`<div class="ex-sub">${r.x.sub.map(q=>`<div class="subi">▸ ${esc(q.name)} · ${q.mins} 分钟</div>`).join('')}</div>`:'';
+ const risk=r.x.risk?`<div class="ex-risk">⚠ ${esc(r.x.risk)}</div>`:'';
+ $('exec').innerHTML=`${miniHtml(sh)}<div class="exw">
+  <div class="exl">
+   <div class="ex-top o1"><span class="bd s-${r.x.stage}" style="padding:3px 12px;font-size:14px">${STAGES[r.x.stage]}</span><span>${esc(r.L.title)} · 第 ${r.ri+1} 轮</span><span>第 ${S.run.i+1}/${sh.length} 步 · ${fmt(r.start)}–${fmt(r.end)}</span></div>
+   <div class="ex-name o2">${esc(r.x.instTitle||r.x.name)}</div>
+   <div class="ex-script o7">${esc(r.x.script)}</div>
+   <div class="ex-zone ex-i o8">${execInst(r)}</div>
+   <div class="ex-zone ex-s o9">${sub}${risk}</div>
+  </div>
+  <div class="exr">
+   <div id="clock" class="o3"></div><div class="pg o4"><i id="pgi"></i></div><div class="ex-cyc o5" id="cyc"></div>
+   <div class="ex-btns o6"><button data-a="prev">← 上一步</button><button class="go" data-a="pause" id="pz">${S.run.paused?'开始 / 继续':'暂停'}</button><button data-a="plus">+1 分钟</button><button data-a="next">下一步 →</button></div>
+   <div class="nx o10"><div class="nxh">接下来</div>${[0,1,2].map(i=>{const q=nx[i];return`<div>${q?`${fmt(q.start)}　[${STAGES[q.x.stage]}] ${esc(q.x.instTitle||q.x.name)}　${q.s.mins} 分钟`:''}</div>`}).join('')}</div>
+   <div class="ex-hint o11">快捷键：空格 开始/暂停　→ 下一步　← 上一步　+ 加一分钟</div>
+  </div>
+ </div>`;
+ tick(false)}
+function tick(dec){
+ const sh=sheet(),r=sh[S.run.i];if(!r||!$('clock'))return;
+ if(S.run.left==null)S.run.left=r.s.mins*60;
+ if(dec)S.run.left--;
+ const l=S.run.left;
+ $('clock').textContent=(l<0?'+':'')+mmss(Math.abs(l));$('clock').className=l<0?'over':'';
+ const tot=sh[sh.length-1].end;
+ $('pgi').style.width=Math.min(100,Math.max(0,(r.start+(r.s.mins-l/60))/tot*100))+'%';
+ const el=r.s.mins*60-l,em=r.start+el/60;
+ if(r.x.sub&&r.x.sub.length){let acc=0,idx=-1;r.x.sub.forEach((q,i)=>{acc+=q.mins*60;if(idx<0&&el<acc)idx=i});if(idx<0)idx=r.x.sub.length-1;document.querySelectorAll('.subi').forEach((n,i)=>n.style.opacity=i===idx?1:.4)}
+ const nc=cycles().flatMap(c=>c.at.filter(t=>t>=em-.5).map(t=>({t,n:c.x.name}))).sort((a,b)=>a.t-b.t)[0];
+ $('cyc').textContent=nc?`周期动作：${nc.n} · ${fmt(nc.t)}（${nc.t-em<=1?'现在':'还有约 '+Math.ceil(nc.t-em)+' 分钟'}）`:'';
+ if(dec)save(1)}
+setInterval(()=>{if(mode==='exec'&&!S.run.paused)tick(true)},1000);
+
+/* ---------- 动作 ---------- */
+function execAct(a){
+ const n=sheet().length;
+ if(a==='next'&&S.run.i<n-1){S.run.i++;S.run.left=null}
+ else if(a==='prev'&&S.run.i>0){S.run.i--;S.run.left=null}
+ else if(a==='pause')S.run.paused=!S.run.paused;
+ else if(a==='plus'){const r=sheet()[S.run.i];if(r)S.run.left=(S.run.left==null?r.s.mins*60:S.run.left)+60}
+ commit()}
+function sheetText(){let last,o=[];
+ sheet().forEach(r=>{if(r.L!==last){o.push('',`【${r.L.title}】触发：${r.L.trigger}`);last=r.L}
+  o.push(`${fmt(r.start)} [${STAGES[r.x.stage]}] ${r.x.name} · ${r.s.mins}分钟${stepInst(r.x,r.s,1)}`+(r.x.script?`\n      ${r.x.script}`:''))});
+ o.push('','【周期动作】');cycles().forEach(c=>o.push(`每 ${c.x.every} 分钟 · ${c.x.name}（${c.x.mins}分钟）`));return o.join('\n').trim()}
+document.addEventListener('click',e=>{
+ const m=e.target.closest('[data-mode]');if(m){mode=m.dataset.mode;commit();return}
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,d=b.dataset,P=S.plan;
+ if(a==='chip'){const arr=P.profile[d.dim]=P.profile[d.dim]||[];const i=arr.indexOf(d.v);const sg=DIMS.find(q=>q.key===d.dim).single;if(i>=0)arr.splice(i,1);else{if(sg)arr.length=0;arr.push(d.v)}if(P.loops.length)P.dirty=true;commit()}
+ else if(a==='dimtog'){dimOpen[d.k]=!dimOpen[d.k];renderPlan()}
+ else if(a==='clr'){P.profile={};if(P.loops.length)P.dirty=true;commit()}
+ else if(a==='gen'){const had=P.loops.length;generate();if(had)toast('已重新生成',1)}
+ else if(a==='addloop'){const t=TPL.find(x=>x.id===$('tplSel').value),lp=genLoop(t,usedOf(),P.total);P.loops.splice(Math.max(0,P.loops.length-1),0,lp);commit()}
+ else if(a==='reroll'){const i=P.loops.findIndex(l=>l.id===d.l),t=TPL.find(x=>x.id===P.loops[i].tpl);if(t){P.loops[i]=genLoop(t,usedOf(d.l),P.total);commit()}}
+ else if(a==='undo')undo(-1);
+ else if(a==='redo')undo(1);
+ else if(a==='drawer'){drawer=!drawer;renderPlan()}
+ else if(a==='jump'){S.run.i=+d.i;S.run.left=null;commit()}
+ else if(a==='gotolib'){libSel=d.id;insSel=d.q||null;mode='lib';commit()}
+ else if(a==='tlsel'){tlSel={t:d.t,id:d.id,r:+d.r};renderPlan()}
+ else if(a==='view'){S.view=d.v;commit()}
+ else if(a==='smin'){const f=findStep(d.l,d.s);f.s.mins=Math.max(1,Math.min(60,f.s.mins+ +d.d));commit()}
+ else if(a==='repl'){const f=findStep(d.l,d.s),x=libOf($('rp').value);if(x){f.s.lib=x.id;f.s.mins=x.mins;f.s.rec=recFor(x);f.s.use=null;commit()}}
+ else if(a==='insaft'){const f=findStep(d.l,d.s),x=libOf($('ins').value);if(x){const n=mk(x);f.R.steps.splice(f.i+1,0,n);tlSel={t:'S',id:n.id};commit()}}
+ else if(a==='addround'){const Lp=P.loops.find(l=>l.id===d.l),t=TPL.find(x=>x.id===Lp.tpl),used=usedOf(),steps=[];
+  if(t)t.slots.forEach(st=>{const x=pick(st,used,t.cap,Lp.rounds.length);if(x){used[x.id]=(used[x.id]||0)+1;steps.push(mk(x))}});
+  if(steps.length)Lp.rounds.push({steps});commit()}
+ else if(a==='rmround'){P.loops.find(l=>l.id===d.l).rounds.splice(+d.r,1);commit();toast('已删除本轮',1)}
+ else if(a==='rmloop'){P.loops=P.loops.filter(l=>l.id!==d.l);commit();toast('已删除循环',1)}
+ else if(a==='addstep'){const Lp=P.loops.find(l=>l.id===d.l),x=libOf($('add-'+d.l).value);if(!x)return;if(!Lp.rounds.length)Lp.rounds.push({steps:[]});Lp.rounds[Lp.rounds.length-1].steps.push(mk(x));commit()}
+ else if(a==='up'||a==='down'){const f=findStep(d.l,d.s),j=f.i+(a==='up'?-1:1);if(j>=0&&j<f.R.steps.length){[f.R.steps[f.i],f.R.steps[j]]=[f.R.steps[j],f.R.steps[f.i]];commit()}}
+ else if(a==='rmstep'){const f=findStep(d.l,d.s);f.R.steps.splice(f.i,1);commit();toast('已删除节目',1)}
+ else if(a==='addlib'){const id='L'+Date.now();S.lib.unshift({id,name:'新节目',stage:'engage',mins:5,depth:1,energy:3,t:.3,e:.8,m:.2,tags:[],script:''});libSel=id;libF='all';libQ='';commit()}
+ else if(a==='dellib'){if(confirm('删除这个节目？已排入场次的位置会显示“节目已删除”。')){S.lib=S.lib.filter(x=>x.id!==d.id);libSel=null;commit()}}
+ else if(a==='trk'){const x=libOf(libSel);x.track=d.v;if(d.v==='cycle'&&!x.every)x.every=15;save();renderLibList();renderLibEd()}
+ else if(a==='arr'){const x=libOf(libSel),f=d.f;x[f]=x[f]||[];const i=x[f].indexOf(d.v);i<0?x[f].push(d.v):x[f].splice(i,1);save();renderLibList();renderLibEd()}
+ else if(a==='useinst'){const f=findStep(d.l,d.s);setUse(f,d.id,1);commit()}
+ else if(a==='useany'){const f=findStep(d.l,d.s);setUse(f,$('ia').value,0);commit()}
+ else if(a==='rerec'){const f=findStep(d.l,d.s);f.s.rec=recFor(libOf(f.s.lib));f.s.use=null;commit()}
+ else if(a==='addinst'){const x=libOf(libSel),q=fixInst({id:'I'+uid(),title:'新实例',note:''});(x.inst=x.inst||[]).push(q);insSel=q.id;save();renderLibInst();renderInstEd();renderLibList();const t=$('insEd').querySelector('[data-if="title"]');if(t)t.select()}
+ else if(a==='isel'){insSel=d.id;renderLibInst();renderInstEd()}
+ else if(a==='istat'){findInst(libOf(libSel),insSel).status=d.v;save();renderLibInst();renderInstEd()}
+ else if(a==='iarr'){const q=findInst(libOf(libSel),insSel);q[d.f]=q[d.f]||[];const i=q[d.f].indexOf(d.v);i<0?q[d.f].push(d.v):q[d.f].splice(i,1);save();renderLibInst();renderInstEd()}
+ else if(a==='delinst'){const x=libOf(libSel);x.inst=(x.inst||[]).filter(q=>q.id!==d.id);insSel=null;save();renderLibInst();renderInstEd();renderLibList();toast('已删除实例',1)}
+ else if(a==='pick'){libSel=d.id;insSel=null;renderLibList();renderLibEd();renderLibInst();renderInstEd()}
+ else if(a==='lf'){libF=d.v;renderLib()}
+ else if(a==='stg'){libOf(libSel).stage=d.v;save();renderLibList();renderLibEd()}
+ else if(a==='tag'){const x=libOf(libSel),i=x.tags.indexOf(d.v);i<0?x.tags.push(d.v):x.tags.splice(i,1);save();renderLibList();renderLibEd()}
+ else if(['next','prev','pause','plus'].includes(a))execAct(a);
+ else if(a==='copy'){const t=sheetText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()});b.textContent='已复制';setTimeout(()=>b.textContent='复制速查',1200)}
+ else if(a==='export'){const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='直播存档-'+new Date().toISOString().slice(0,10)+'.json';l.click();URL.revokeObjectURL(u)}
+ else if(a==='import')$('file').click()});
+document.addEventListener('change',e=>{
+ const el=e.target,it=el.closest('.item');
+ if(el.dataset.iid&&el.dataset.if){const x=libOf(libSel),q=(x.inst||[]).find(z=>z.id===el.dataset.iid);if(q){const f=el.dataset.if;q[f]=['mins','energy','depth','cost','prep','rating'].includes(f)?(el.value===''?null:+el.value):el.value;save();renderLibInst()}return}
+ if(it&&el.dataset.f){const x=libOf(it.dataset.id),f=el.dataset.f;
+  x[f]=f==='tags'?el.value.split(/[,，、\s]+/).filter(Boolean):f==='sub'?(x.sub=el.value.split(/\n/).map(l=>l.split(/[|｜]/)).filter(a=>a[0].trim()).map(a=>({name:a[0].trim(),mins:Math.max(1,+a[1]||1)})),x.sub.length&&(x.mins=x.sub.reduce((a,b)=>a+b.mins,0)),x.sub):['mins','depth','energy','t','e','m','every'].includes(f)?(+el.value||0):el.value;save();renderLibList();if(f==='sub'||f==='every')renderLibEd();return}
+ if(el.dataset.min){const f=findStep(el.dataset.l,el.dataset.s);f.s.mins=Math.max(1,Math.min(60,+el.value||1));commit();return}
+ if(el.id==='startAt'){S.plan.startAt=el.value||'20:00';commit();return}
+ if(el.id==='total'){S.plan.total=Math.max(20,Math.min(480,+el.value||120));save();renderPlan()}});
+document.addEventListener('input',e=>{const el=e.target;
+ if(el.type==='range'&&el.dataset.f){const o=el.previousElementSibling.querySelector('output');if(o)o.textContent=(+el.value).toFixed(2);libOf(el.closest('.item').dataset.id)[el.dataset.f]=+el.value;save()}
+ else if(el.id==='libq'){libQ=el.value;renderLibList()}});
+document.addEventListener('toggle',e=>{if(e.target.id==='tagdet')tagOpen=e.target.open},true);
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){const k=e.key.toLowerCase();
+ if(k==='z'){e.preventDefault();undo(e.shiftKey?1:-1)}else if(k==='y'){e.preventDefault();undo(1)}}});
+addEventListener('resize',()=>{clearTimeout(window._rt);window._rt=setTimeout(()=>{if(mode==='plan'&&(S.view||'tl')==='tl')renderPlan()},200)});
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{const d=JSON.parse(await f.text());if(d.v!==5)throw 0;S=d;S.lib.forEach(x=>{if(!x.inst)x.inst=instOf(x.name);x.inst.forEach(fixInst)});mode=S.mode||'plan';commit()}catch(_){alert('存档格式不对，需要由本工具导出的 .json 文件。')}e.target.value=''};
+document.addEventListener('keydown',e=>{
+ if(mode!=='exec'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ if(e.code==='Space'){e.preventDefault();execAct('pause')}
+ else if(e.key==='ArrowRight')execAct('next');else if(e.key==='ArrowLeft')execAct('prev');
+ else if(e.key==='+'||e.key==='=')execAct('plus')});
+hist=[snapStr()];hi=0;
+if(!S.plan.loops.length)generate();else render();
+</script></body></html>
