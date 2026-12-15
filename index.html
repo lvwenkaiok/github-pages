@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="日常实用单页工具与小作品的导航页。">
+  <title>小页集 — 实用单页导航</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: #172033;
+      background: #f5f7fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(108, 132, 255, 0.13), transparent 34rem),
+        #f5f7fb;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .shell {
+      width: min(100% - 40px, 1040px);
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 11px;
+      background: #5b6df5;
+      color: white;
+      font-size: 18px;
+    }
+
+    main {
+      padding: 76px 0 96px;
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: #5869e9;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 680px;
+      margin: 0;
+      font-size: clamp(42px, 8vw, 72px);
+      font-weight: 750;
+      letter-spacing: -0.065em;
+      line-height: 1.08;
+    }
+
+    .intro {
+      max-width: 570px;
+      margin: 22px 0 0;
+      color: #667188;
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 68px 0 18px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .count {
+      color: #8a94a7;
+      font-size: 13px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      gap: 14px;
+    }
+
+    .page-card {
+      display: block;
+      padding: 24px;
+      border: 1px solid #e6e9f1;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.85);
+      text-decoration: none;
+      transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .page-card:hover,
+    .page-card:focus-visible {
+      transform: translateY(-2px);
+      border-color: #bfc6ff;
+      box-shadow: 0 12px 30px rgba(30, 42, 75, 0.07);
+    }
+
+    .page-card h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .page-card p {
+      margin: 9px 0 0;
+      color: #6d778c;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .empty-state {
+      padding: 34px;
+      border: 1px solid #e6e9f1;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 12px 35px rgba(30, 42, 75, 0.04);
+    }
+
+    .empty-icon {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      margin-bottom: 20px;
+      place-items: center;
+      border-radius: 13px;
+      background: #eef0ff;
+      color: #5869e9;
+      font-size: 20px;
+    }
+
+    .empty-state h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .empty-state p {
+      max-width: 570px;
+      margin: 9px 0 0;
+      color: #6d778c;
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    code {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #f0f2f7;
+      color: #4b5680;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.92em;
+    }
+
+    footer {
+      padding: 22px 0 30px;
+      border-top: 1px solid #e7eaf1;
+      color: #8992a4;
+      font-size: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .shell {
+        width: min(100% - 32px, 1040px);
+      }
+
+      header {
+        padding: 20px 0;
+      }
+
+      main {
+        padding: 64px 0 72px;
+      }
+
+      .empty-state {
+        padding: 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="./" aria-label="小页集首页">
+        <span class="brand-mark" aria-hidden="true">页</span>
+        <span>小页集</span>
+      </a>
+    </header>
+
+    <main>
+      <p class="eyebrow">A collection of useful little pages</p>
+      <h1>把好用的小页面，<br>放在一起。</h1>
+      <p class="intro">这里收集日常制作的单页 HTML 工具和小作品。打开即用，轻量、简单，也方便分享。</p>
+
+      <section aria-labelledby="pages-heading">
+        <div class="section-heading">
+          <h2 id="pages-heading">页面导航</h2>
+          <span class="count">0 个页面</span>
+        </div>
+        <div class="page-grid">
+          <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">＋</span>
+            <h3>你的页面会出现在这里</h3>
+            <p>将独立的 HTML 文件放进 <code>pages/</code>，再在此处添加对应的导航卡片。每个页面都可以通过独立链接直接访问。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>由 GitHub Pages 提供服务</footer>
+  </div>
+</body>
+</html>
