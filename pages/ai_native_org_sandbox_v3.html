@@ -1,0 +1,3013 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 原生企业全闭环仿真沙盘 v3.0 (双层事件引擎 + 四域闭环 + 老板高自由度配置版)</title>
+  <style>
+    :root {
+      --bg-base: #080c14;
+      --bg-surface: #0d1320;
+      --bg-elevated: #121b2d;
+      --border-hairline: rgba(51, 65, 85, 0.42);
+      --border-focus: rgba(56, 189, 248, 0.65);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-amber: #f59e0b;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-gold: #eab308;
+      --accent-crimson: #ef4444;
+      --accent-purple: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    /* Subtle tactical grid only behind the central stage for visual hierarchy */
+    .stage-grid {
+      background-color: #090f1c;
+      background-image:
+        radial-gradient(circle at 50% 45%, rgba(6, 182, 212, 0.06), transparent 65%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.24) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.24) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+    }
+
+    /* Header & 4-Card Core Boss KPI Strip */
+    header {
+      background: rgba(8, 12, 20, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 10px 18px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-top {
+      max-width: 1840px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(6, 182, 212, 0.2), rgba(16, 185, 129, 0.18));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.12);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-config {
+      background: rgba(6, 182, 212, 0.16);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.5);
+    }
+    .btn-config:hover {
+      background: rgba(6, 182, 212, 0.26);
+      border-color: #22d3ee;
+    }
+
+    .transport-bar {
+      display: flex;
+      align-items: center;
+      background: #0c1220;
+      border: 1px solid rgba(51, 65, 85, 0.55);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .btn-play {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-play.paused {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .btn-mini {
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .btn-mini:hover {
+      color: #f8fafc;
+      background: rgba(30, 41, 59, 0.6);
+    }
+    .btn-mini.active {
+      background: #1e293b;
+      color: #38bdf8;
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.8);
+      color: #cbd5e1;
+      border: 1px solid rgba(51, 65, 85, 0.55);
+    }
+    .btn-ghost:hover {
+      background: rgba(30, 41, 59, 0.85);
+      color: #fff;
+    }
+
+    /* 4 Core Boss KPIs (Clear hierarchy, less clutter) */
+    .kpi-grid-4 {
+      max-width: 1840px;
+      margin: 10px auto 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-box {
+      background: rgba(14, 21, 36, 0.88);
+      border: 1px solid rgba(51, 65, 85, 0.45);
+      border-radius: 11px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .kpi-box.primary-profit {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), rgba(14, 21, 36, 0.92));
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .kpi-main {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .kpi-foot {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* Simulation Timeline & Cumulative Strip */
+    .timeline-strip {
+      max-width: 1840px;
+      margin: 8px auto 0;
+      background: rgba(12, 18, 30, 0.72);
+      border: 1px solid rgba(51, 65, 85, 0.34);
+      border-radius: 9px;
+      padding: 6px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+    }
+    .tl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .tl-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.45);
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+    .tl-cum-item {
+      color: #94a3b8;
+    }
+    .tl-cum-item b {
+      color: #f8fafc;
+      font-weight: 700;
+    }
+
+    /* 3-Column Main Workspace: Left Sidebar + Dominant Center Stage + Right Sidebar */
+    .workspace {
+      flex: 1;
+      max-width: 1840px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 18px 18px;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr) 310px;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1200px) {
+      .workspace {
+        grid-template-columns: 250px minmax(0, 1fr) 285px;
+      }
+    }
+
+    @media (max-width: 1023px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .kpi-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid-4 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .side-col {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .section-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #cbd5e1;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.35);
+    }
+
+    .preset-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .preset-item {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(51, 65, 85, 0.42);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .preset-item:hover {
+      background: rgba(30, 41, 59, 0.72);
+      border-color: rgba(100, 116, 139, 0.65);
+    }
+
+    .preset-item.active {
+      background: rgba(6, 182, 212, 0.13);
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .preset-mini-tag {
+      font-size: 9.5px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      flex-shrink: 0;
+    }
+
+    .preset-note {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .lever-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .lever-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: transparent;
+      height: 14px;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      height: 4px;
+      background: #1e293b;
+      border-radius: 999px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 13px;
+      width: 13px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      border: 2px solid #080c14;
+      margin-top: -4.5px;
+      cursor: pointer;
+    }
+    input[type=range].cyan-slider::-webkit-slider-thumb {
+      background: var(--accent-cyan);
+    }
+
+    .stress-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .stress-trigger {
+      width: 100%;
+      text-align: left;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.06);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      color: #fecaca;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .stress-trigger:hover {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.48);
+    }
+
+    .incident-banner {
+      display: none;
+      background: rgba(127, 29, 29, 0.35);
+      border: 1px solid rgba(239, 68, 68, 0.65);
+      border-radius: 9px;
+      padding: 9px;
+    }
+    .incident-banner.show { display: block; }
+
+    .event-filter-strip {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .ev-chip {
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(51, 65, 85, 0.45);
+      color: #94a3b8;
+    }
+    .ev-chip.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+    }
+
+    /* CENTER STAGE: Primary Focal Point */
+    .focal-stage {
+      border-radius: 16px;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.6), 0 20px 50px rgba(0, 0, 0, 0.55);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      min-height: 610px;
+    }
+
+    .stage-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .zone-legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .zone-chip {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(51, 65, 85, 0.5);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    #canvasHost {
+      flex: 1;
+      width: 100%;
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(51, 65, 85, 0.45);
+    }
+
+    canvas#simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage-bottom-bar {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Quick Node Inspector inside Central Stage */
+    .node-popover {
+      display: none;
+      position: absolute;
+      bottom: 42px;
+      left: 14px;
+      right: 14px;
+      background: rgba(11, 17, 31, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 11px;
+      padding: 11px 14px;
+      z-index: 20;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+    }
+    .node-popover.show { display: block; }
+
+    /* Right Column: Ledger, Contained Trend Chart, Event Stream */
+    .ledger-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .ledger-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(51, 65, 85, 0.35);
+      border-radius: 9px;
+      padding: 8px 9px;
+      font-size: 10.5px;
+      line-height: 1.5;
+    }
+
+    .chart-frame {
+      width: 100%;
+      height: 156px;
+      background: #070b14;
+      border: 1px solid rgba(51, 65, 85, 0.48);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+    canvas#trendCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .log-list {
+      flex: 1;
+      max-height: 215px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 3px;
+    }
+    .log-entry {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(51, 65, 85, 0.3);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 10.5px;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .log-badge {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Configurator Drawer */
+    .drawer-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      justify-content: flex-end;
+    }
+    .drawer-overlay.open { display: flex; }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 700px;
+      height: 100%;
+      background: #0b111e;
+      border-left: 1px solid rgba(56, 189, 248, 0.4);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -20px 0 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .drawer-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #080c14;
+    }
+
+    .drawer-nav {
+      display: flex;
+      gap: 4px;
+      padding: 8px 18px 0;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+      background: #0c1322;
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: transparent;
+      border-bottom: 2px solid transparent;
+      border-radius: 6px 6px 0 0;
+      white-space: nowrap;
+    }
+    .nav-tab.active {
+      color: #38bdf8;
+      border-bottom-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .drawer-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-section { display: none; flex-direction: column; gap: 12px; }
+    .tab-section.active { display: flex; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .input-group label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    .ctrl-input, .ctrl-select, .ctrl-textarea {
+      background: #0f172a;
+      border: 1px solid #283548;
+      border-radius: 8px;
+      padding: 7px 10px;
+      color: #f8fafc;
+      font-size: 12px;
+      font-family: inherit;
+      width: 100%;
+    }
+    .ctrl-input:focus, .ctrl-select:focus, .ctrl-textarea:focus {
+      border-color: #06b6d4;
+      outline: none;
+    }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .list-card {
+      background: #10182b;
+      border: 1px solid rgba(51, 65, 85, 0.5);
+      border-radius: 9px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Toast */
+    .toast-msg {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #f8fafc;
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-size: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+      z-index: 90;
+      transform: translateY(70px);
+      opacity: 0;
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+    .toast-msg.visible {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER & 4 CORE BOSS KPIs -->
+  <header>
+    <div class="header-top">
+      <div class="brand-group">
+        <div class="brand-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            <span>AI 原生企业全闭环仿真沙盘 v3.0</span>
+            <span id="headerPresetBadge" class="preset-pill">一人公司 OPC (轻量数字产品)</span>
+          </div>
+          <div class="brand-sub">
+            双层事件引擎 (规则事件 × 实体动作事件) · ① 投入端 → ② 本体中枢 → ③ AI 自治执行 → ④ 产出端 & 现金回流
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnOpenDrawer" class="btn btn-config">
+          <span>⚙️ 企业架构自由配置面板</span>
+        </button>
+
+        <div class="transport-bar">
+          <button id="btnTogglePlay" class="btn-play">
+            <span id="playIcon">❚❚</span>
+            <span id="playText">运行中</span>
+          </button>
+          <button data-spd="1" class="btn-mini mono active">1x</button>
+          <button data-spd="2" class="btn-mini mono">2x</button>
+          <button data-spd="5" class="btn-mini mono">5x</button>
+          <button id="btnResetAll" class="btn-mini">重置</button>
+        </div>
+
+        <button id="btnExportPng" class="btn btn-ghost">📸 导出简报图</button>
+      </div>
+    </div>
+
+    <!-- 4 Focused Boss Metrics -->
+    <div class="kpi-grid-4">
+      <div class="kpi-box">
+        <div class="kpi-top">
+          <span>💰 月度总营收 (产出)</span>
+          <span class="mono" style="color:#eab308;">REVENUE</span>
+        </div>
+        <div id="kpiRev" class="kpi-main mono" style="color:#fde047;">¥ 160.0 万</div>
+        <div id="kpiRevSub" class="kpi-foot">月交付 3,200 单 · 客单价 ¥500</div>
+      </div>
+
+      <div class="kpi-box">
+        <div class="kpi-top">
+          <span>📥 月度总投入 (成本)</span>
+          <span class="mono" style="color:#f59e0b;">INPUT</span>
+        </div>
+        <div id="kpiCost" class="kpi-main mono" style="color:#fdba74;">¥ 31.4 万</div>
+        <div id="kpiCostSub" class="kpi-foot">原料 ¥4.8万 + 固定/算力/人力 ¥26.6万</div>
+      </div>
+
+      <div class="kpi-box primary-profit">
+        <div class="kpi-top">
+          <span>📈 月度净利润 & 现金池</span>
+          <span class="mono" style="color:#10b981;">PROFIT & CASH</span>
+        </div>
+        <div id="kpiProfit" class="kpi-main mono" style="color:#34d399;">¥ +128.6 万</div>
+        <div id="kpiProfitSub" class="kpi-foot">现金池 ¥200.0 万 · 正向造血闭环</div>
+      </div>
+
+      <div class="kpi-box">
+        <div class="kpi-top">
+          <span>🤖 业务全闭环自治率</span>
+          <span id="kpiHealthTag" class="mono" style="color:#34d399;">稳态运行</span>
+        </div>
+        <div id="kpiAuto" class="kpi-main mono" style="color:#67e8f9;">88.0%</div>
+        <div id="kpiAutoSub" class="kpi-foot">仅 12.0% 关键边界需老板拍板</div>
+      </div>
+    </div>
+
+    <!-- Simulation Timeline, Market Phase & Cumulative Performance -->
+    <div class="timeline-strip">
+      <div class="tl-group">
+        <span class="tl-pill mono">
+          <span>🕒</span>
+          <span id="simClockText">第 1 年 · Q1 · 1月 · 上旬</span>
+        </span>
+        <span id="marketPhaseBadge" class="tl-pill" style="color:#38bdf8;border-color:rgba(56,189,248,0.4);">
+          <span>📊</span>
+          <span id="marketPhaseText">稳态爬坡期</span>
+        </span>
+        <span id="marketPhaseHint" style="color:#94a3b8;font-size:10.5px;">需求与行情平稳推进</span>
+      </div>
+
+      <div class="tl-group mono" style="font-size:10.5px;">
+        <span class="tl-cum-item">累计营收: <b id="cumRevText" style="color:#fde047;">¥0.0万</b></span>
+        <span class="tl-cum-item">累计投入: <b id="cumCostText" style="color:#fdba74;">¥0.0万</b></span>
+        <span class="tl-cum-item">累计净利: <b id="cumProfitText" style="color:#34d399;">¥0.0万</b></span>
+        <span class="tl-cum-item">累计交付: <b id="cumOrdersText" style="color:#67e8f9;">0单</b></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE: QUIET SIDEBARS + DOMINANT CENTRAL STAGE -->
+  <main class="workspace">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="side-col">
+      <div class="section-hd">
+        <span>01 / 行业原型一键切换</span>
+        <span class="mono" style="font-size:9.5px;color:#64748b;">PRESETS</span>
+      </div>
+
+      <div class="preset-stack" id="presetList">
+        <button class="preset-item active" data-preset="opc">
+          <div class="preset-row">
+            <span>一人公司 OPC (数字产品)</span>
+            <span class="preset-mini-tag mono">高毛利</span>
+          </div>
+          <div class="preset-note">老板把控产品品味与架构，AI 自动跑通获客、研发与交付。</div>
+        </button>
+
+        <button class="preset-item" data-preset="consumer">
+          <div class="preset-row">
+            <span>AI 新消费品牌 (原料+渠道)</span>
+            <span class="preset-mini-tag mono">重品牌</span>
+          </div>
+          <div class="preset-note">老板掌管原料品控、品牌美学与 KA 渠道，AI 负责排产与投放。</div>
+        </button>
+
+        <button class="preset-item" data-preset="manufacturing">
+          <div class="preset-row">
+            <span>智能制造 / 实体连锁小微</span>
+            <span class="preset-mini-tag mono">重资产</span>
+          </div>
+          <div class="preset-note">重资产与物理产线投入，本体打通排程，AI 降本增效。</div>
+        </button>
+
+        <button class="preset-item" data-preset="blank">
+          <div class="preset-row">
+            <span>空白自定义企业 (从0搭起)</span>
+            <span class="preset-mini-tag mono">DIY</span>
+          </div>
+          <div class="preset-note">最简四域骨架，点击顶部配置面板自由增删节点与连线。</div>
+        </button>
+      </div>
+
+      <div class="section-hd" style="margin-top:2px;">
+        <span style="color:#fbbf24;">02 / 老板核心投入与主权</span>
+        <span class="mono" style="font-size:9.5px;color:#64748b;">LEVERS</span>
+      </div>
+
+      <div class="lever-item">
+        <div class="lever-top">
+          <span>🧱 原料与物理供应链</span>
+          <span id="valSupply" class="mono" style="color:#fbbf24;font-weight:700;">92%</span>
+        </div>
+        <input id="slSupply" type="range" min="15" max="100" value="92" />
+      </div>
+
+      <div class="lever-item">
+        <div class="lever-top">
+          <span>🎨 品牌审美与 0→1 定义</span>
+          <span id="valBrand" class="mono" style="color:#fbbf24;font-weight:700;">90%</span>
+        </div>
+        <input id="slBrand" type="range" min="15" max="100" value="90" />
+      </div>
+
+      <div class="lever-item">
+        <div class="lever-top">
+          <span>🤝 渠道信任与资源杠杆</span>
+          <span id="valTrust" class="mono" style="color:#fbbf24;font-weight:700;">82%</span>
+        </div>
+        <input id="slTrust" type="range" min="15" max="100" value="82" />
+      </div>
+
+      <div class="lever-item">
+        <div class="lever-top">
+          <span style="color:#67e8f9;">🛡️ Agent 自治授权红线</span>
+          <span id="valDoa" class="mono" style="color:#38bdf8;font-weight:700;">88%</span>
+        </div>
+        <input id="slDoa" class="cyan-slider" type="range" min="10" max="98" value="88" />
+      </div>
+
+      <div class="section-hd" style="margin-top:2px;">
+        <span style="color:#f87171;">03 / 经营压力测试</span>
+        <span class="mono" style="font-size:9.5px;color:#64748b;">STRESS</span>
+      </div>
+
+      <div class="stress-stack">
+        <button id="trigSupply" class="stress-trigger">
+          <span>⚡ 原材料涨价 / 物理断供</span>
+          <span class="mono">演练 →</span>
+        </button>
+        <button id="trigPrice" class="stress-trigger">
+          <span>⚔️ 同行 AI 同质化价格战</span>
+          <span class="mono">演练 →</span>
+        </button>
+        <button id="trigCompliance" class="stress-trigger">
+          <span>🚨 大额资金 / 合规红线熔断</span>
+          <span class="mono">演练 →</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CENTRAL STAGE: DOMINANT VISUAL FOCUS -->
+    <section class="focal-stage stage-grid">
+      <div class="stage-top-bar">
+        <div class="zone-legend-strip">
+          <span class="zone-chip" style="color:#fbbf24;"><span class="dot" style="background:#f59e0b;"></span>① 投入端</span>
+          <span class="zone-chip" style="color:#38bdf8;"><span class="dot" style="background:#06b6d4;"></span>② 本体中枢 (Ontology)</span>
+          <span class="zone-chip" style="color:#34d399;"><span class="dot" style="background:#10b981;"></span>③ AI 自治执行</span>
+          <span class="zone-chip" style="color:#fde047;"><span class="dot" style="background:#eab308;"></span>④ 产出端 & 现金回流</span>
+        </div>
+        <span class="mono" style="font-size:10px;color:#94a3b8;">拖拽节点调整位置 · 点击节点查看与编辑</span>
+      </div>
+
+      <div id="canvasHost">
+        <canvas id="simCanvas"></canvas>
+      </div>
+
+      <div class="stage-bottom-bar">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <span><b style="color:#f59e0b;">●</b> 资金/原料/主权投入</span>
+          <span><b style="color:#06b6d4;">●</b> 本体规则与动作指令</span>
+          <span><b style="color:#10b981;">●</b> AI 自治生产流</span>
+          <span><b style="color:#eab308;">●</b> 营收现金回流闭环</span>
+          <span><b style="color:#ef4444;">●</b> 异常升级老板</span>
+        </div>
+        <span id="stageStatsHud" class="mono">NODES: 14 · LINKS: 17</span>
+      </div>
+
+      <!-- Quick Node Popover -->
+      <div id="nodePopover" class="node-popover">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="popZoneTag" class="preset-mini-tag">① 投入端</span>
+              <strong id="popName" style="font-size:13.5px;color:#fff;">节点名称</strong>
+              <span id="popMeta" class="mono" style="font-size:10.5px;color:#94a3b8;">固定投入 ¥0.0万/月 · 杠杆 1.0x</span>
+            </div>
+            <p id="popDesc" style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">节点职责说明</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button id="btnPopEdit" class="btn btn-config" style="padding:4px 9px;font-size:11px;">编辑</button>
+            <button id="btnPopClose" class="btn btn-ghost" style="padding:4px 8px;font-size:11px;">✕</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDEBAR: LEDGER, CONTAINED TREND CHART, LIVE LOG -->
+    <aside class="side-col">
+      <div class="section-hd">
+        <span>04 / 投入 VS 产出 老板账本</span>
+        <span class="mono" style="font-size:9.5px;color:#eab308;">P&L</span>
+      </div>
+
+      <div class="ledger-pair">
+        <div class="ledger-card">
+          <div style="font-weight:700;color:#fbbf24;margin-bottom:3px;">📥 月度投入明细</div>
+          <div id="ledgerInBody" style="color:#cbd5e1;"></div>
+        </div>
+        <div class="ledger-card">
+          <div style="font-weight:700;color:#fde047;margin-bottom:3px;">📤 月度产出明细</div>
+          <div id="ledgerOutBody" style="color:#cbd5e1;"></div>
+        </div>
+      </div>
+
+      <div class="section-hd" style="margin-top:2px;">
+        <span>05 / 营收产出 VS 投入成本趋势</span>
+        <span class="mono" style="font-size:9.5px;color:#10b981;">BOUNDED</span>
+      </div>
+
+      <!-- Strictly bounded trend chart container -->
+      <div class="chart-frame">
+        <canvas id="trendCanvas"></canvas>
+      </div>
+
+      <div class="section-hd" style="margin-top:2px;">
+        <span>06 / 企业闭环运行实时日志</span>
+        <span class="mono" style="font-size:9.5px;color:#38bdf8;">STREAM</span>
+      </div>
+
+      <div id="logFeed" class="log-list"></div>
+
+      <!-- Escalated Decision Banner anchored at the bottom of right sidebar -->
+      <div id="incidentBox" class="incident-banner">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <div id="incidentTitle" style="font-size:11px;font-weight:700;color:#fecaca;">⚠️ 异常升级待拍板</div>
+          <label style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#fca5a5;cursor:pointer;flex-shrink:0;">
+            <input id="chkBlockingMode" type="checkbox" checked style="accent-color:#ef4444;cursor:pointer;" />
+            <span>卡点阻滞</span>
+          </label>
+        </div>
+        <div id="incidentDesc" style="font-size:10px;color:#fca5a5;margin:3px 0 6px;">系统已拦截高风险动作。</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:6px;background:rgba(15,23,42,0.55);padding:3px;border-radius:7px;border:1px solid rgba(248,113,113,0.22);">
+          <button id="govModeManual" data-gov="manual" class="btn-mini active" style="flex:1;padding:3px 5px;font-size:10px;">人工拍板</button>
+          <button id="govModeRelaxed" data-gov="relaxed" class="btn-mini" style="flex:1;padding:3px 5px;font-size:10px;color:#6ee7b7;">宽松自动放行</button>
+          <button id="govModePrudent" data-gov="prudent" class="btn-mini" style="flex:1;padding:3px 5px;font-size:10px;color:#fcd34d;">谨慎自动收紧</button>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <button id="btnResolveApprove" class="btn" style="flex:1;justify-content:center;padding:5px 7px;font-size:10.5px;background:rgba(16,185,129,0.25);color:#6ee7b7;border:1px solid rgba(16,185,129,0.5);">
+            ✓ 老板拍板放行
+          </button>
+          <button id="btnResolveTighten" class="btn btn-ghost" style="padding:5px 7px;font-size:10.5px;">
+            收紧授权
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- CONFIGURATION DRAWER -->
+  <div id="drawerOverlay" class="drawer-overlay">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <div style="font-size:14.5px;font-weight:700;color:#fff;">⚙️ 企业架构自由配置面板</div>
+          <div style="font-size:11px;color:#94a3b8;">配置单价/算力/人力账本、四域节点、因果连线与 JSON 模型</div>
+        </div>
+        <button id="btnCloseDrawer" class="btn btn-ghost" style="padding:5px 10px;font-size:11px;">✕ 关闭</button>
+      </div>
+
+      <div class="drawer-nav">
+        <button class="nav-tab active" data-tab="pEcon">1. 财务与单价模型</button>
+        <button class="nav-tab" data-tab="pNodes">2. 四域节点管理</button>
+        <button class="nav-tab" data-tab="pEdges">3. 闭环连线管理</button>
+        <button class="nav-tab" data-tab="pEvents">4. 双层事件引擎</button>
+        <button class="nav-tab" data-tab="pJson">5. JSON 导入/导出</button>
+      </div>
+
+      <div class="drawer-content">
+        <!-- Tab 1 -->
+        <div id="pEcon" class="tab-section active">
+          <div class="grid-2">
+            <div class="input-group">
+              <label>企业模型名称</label>
+              <input id="fName" class="ctrl-input" type="text" />
+            </div>
+            <div class="input-group">
+              <label>启动资金池 (¥ 万元)</label>
+              <input id="fCash" class="ctrl-input mono" type="number" step="10" min="0" />
+            </div>
+            <div class="input-group">
+              <label>客单价 / 售价 (¥ 元/单)</label>
+              <input id="fPrice" class="ctrl-input mono" type="number" step="10" min="1" />
+            </div>
+            <div class="input-group">
+              <label>单均物理/原料 COGS (¥ 元/单)</label>
+              <input id="fCogs" class="ctrl-input mono" type="number" step="5" min="0" />
+            </div>
+            <div class="input-group">
+              <label>月度 AI 算力预算 (¥ 万元)</label>
+              <input id="fAi" class="ctrl-input mono" type="number" step="0.5" min="0" />
+            </div>
+            <div class="input-group">
+              <label>月度人力与老板薪酬 (¥ 万元)</label>
+              <input id="fPayroll" class="ctrl-input mono" type="number" step="1" min="0" />
+            </div>
+            <div class="input-group">
+              <label>基准月度需求单量 (单/月)</label>
+              <input id="fDemand" class="ctrl-input mono" type="number" step="100" min="10" />
+            </div>
+            <div class="input-group">
+              <label>核心团队人数 (人)</label>
+              <input id="fHeadcount" class="ctrl-input mono" type="number" step="1" min="1" />
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+            <button id="btnSaveEcon" class="btn btn-config">✓ 应用财务模型并刷新</button>
+          </div>
+        </div>
+
+        <!-- Tab 2 -->
+        <div id="pNodes" class="tab-section">
+          <div style="background:#0f172a;border:1px solid rgba(51,65,85,0.55);border-radius:10px;padding:12px;">
+            <div id="nodeEditorTitle" style="font-size:12px;font-weight:700;color:#38bdf8;margin-bottom:8px;">➕ 新增 / 编辑节点</div>
+            <input type="hidden" id="fNodeId" />
+            <div class="grid-2">
+              <div class="input-group">
+                <label>节点名称</label>
+                <input id="fNodeName" class="ctrl-input" type="text" placeholder="例如：跨境短视频投放 Agent" />
+              </div>
+              <div class="input-group">
+                <label>所属四域</label>
+                <select id="fNodeZone" class="ctrl-select">
+                  <option value="input">① 投入端 (资金/原料/主权)</option>
+                  <option value="ontology">② 本体中枢 (规则翻译)</option>
+                  <option value="agent">③ AI 自治执行</option>
+                  <option value="output">④ 产出端 (产品/营收/利润)</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label>月度固定投入 (¥ 万元)</label>
+                <input id="fNodeCost" class="ctrl-input mono" type="number" step="0.5" value="1.5" />
+              </div>
+              <div class="input-group">
+                <label>效率杠杆系数 (0.5 ~ 3.0)</label>
+                <input id="fNodeMult" class="ctrl-input mono" type="number" step="0.1" min="0.2" max="5" value="1.25" />
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:8px;">
+              <div class="input-group">
+                <label>简短副标题</label>
+                <input id="fNodeSub" class="ctrl-input" type="text" placeholder="关键能力或指标摘要" />
+              </div>
+              <div class="input-group">
+                <label>职责与边界说明</label>
+                <input id="fNodeDesc" class="ctrl-input" type="text" placeholder="输入、输出与风控边界" />
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+              <button id="btnClearNodeForm" class="btn btn-ghost" style="font-size:11px;">清空</button>
+              <button id="btnCommitNode" class="btn btn-config" style="font-size:11px;">💾 保存节点</button>
+            </div>
+          </div>
+
+          <div style="font-size:12px;font-weight:700;color:#cbd5e1;">现有节点 (<span id="drawerNodeNum">0</span>)</div>
+          <div id="drawerNodeContainer" class="list-stack"></div>
+        </div>
+
+        <!-- Tab 3 -->
+        <div id="pEdges" class="tab-section">
+          <div style="background:#0f172a;border:1px solid rgba(51,65,85,0.55);border-radius:10px;padding:12px;">
+            <div style="font-size:12px;font-weight:700;color:#38bdf8;margin-bottom:8px;">🔗 新增闭环连线</div>
+            <div class="grid-2">
+              <div class="input-group">
+                <label>起点节点</label>
+                <select id="fEdgeFrom" class="ctrl-select"></select>
+              </div>
+              <div class="input-group">
+                <label>终点节点</label>
+                <select id="fEdgeTo" class="ctrl-select"></select>
+              </div>
+              <div class="input-group">
+                <label>流转类型</label>
+                <select id="fEdgeType" class="ctrl-select">
+                  <option value="input">资金/原料/主权投入 (琥珀金)</option>
+                  <option value="ontology">本体规则/动作指令 (蓝青色)</option>
+                  <option value="agent">AI 自治生产流 (翡翠绿)</option>
+                  <option value="output">产品产出/营收回流 (亮金色)</option>
+                  <option value="risk">异常熔断升级 (警示红)</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label>连线标签</label>
+                <input id="fEdgeLabel" class="ctrl-input" type="text" placeholder="例如：营收现金反哺资金池" />
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+              <button id="btnCommitEdge" class="btn btn-config" style="font-size:11px;">➕ 添加连线</button>
+            </div>
+          </div>
+
+          <div style="font-size:12px;font-weight:700;color:#cbd5e1;">现有连线 (<span id="drawerEdgeNum">0</span>)</div>
+          <div id="drawerEdgeContainer" class="list-stack"></div>
+        </div>
+
+        <!-- Tab 4: Dual-Layer Event Engine Config -->
+        <div id="pEvents" class="tab-section">
+          <div style="background:#0f172a;border:1px solid rgba(51,65,85,0.55);border-radius:10px;padding:12px;">
+            <div style="font-size:12px;font-weight:700;color:#38bdf8;margin-bottom:6px;">⚡ 双层事件触发引擎配置</div>
+            <div style="font-size:11px;color:#94a3b8;line-height:1.5;margin-bottom:10px;">
+              底层分为 <b>规则事件</b>（监控/阈值/DOA制度/周期节律）与 <b>实体动作事件</b>（订单成交/原料消耗/履约回款/老板拍板）；业务语义层归因于 <b>驱动性质</b>、<b>业务域</b> 与 <b>人机归属</b>。
+            </div>
+            <div class="grid-2">
+              <div class="input-group">
+                <label>事件触发模式</label>
+                <select id="fEvTriggerMode" class="ctrl-select">
+                  <option value="hybrid">混合驱动 (节律 + 条件 + 订单 + 行情)</option>
+                  <option value="rhythm_order">常态节律与订单驱动 (低外部冲击)</option>
+                  <option value="stress_heavy">高波动行情与规则熔断 (压力测试)</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label>外部行情随机强度 (0.2 ~ 2.5)</label>
+                <input id="fEvMarketScale" class="ctrl-input mono" type="number" step="0.1" min="0.1" max="3.0" value="1.0" />
+              </div>
+              <div class="input-group">
+                <label>周期节律步长 (每 N 秒一个经营节拍)</label>
+                <input id="fEvRhythmSec" class="ctrl-input mono" type="number" step="1" min="3" max="30" value="8" />
+              </div>
+              <div class="input-group">
+                <label>市场订单波动幅度 (0.1 ~ 0.9)</label>
+                <input id="fEvOrderJitter" class="ctrl-input mono" type="number" step="0.05" min="0.05" max="0.95" value="0.35" />
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+              <button id="btnSaveEventCfg" class="btn btn-config" style="font-size:11px;">✓ 应用事件引擎设置</button>
+            </div>
+          </div>
+
+          <div style="font-size:12px;font-weight:700;color:#cbd5e1;">企业事件规则库 (<span id="drawerEventNum">0</span>) · 可启停或手动触发</div>
+          <div id="drawerEventContainer" class="list-stack"></div>
+        </div>
+
+        <!-- Tab 5: JSON -->
+        <div id="pJson" class="tab-section">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btnSyncJson" class="btn btn-ghost" style="font-size:11px;">🔄 同步当前模型</button>
+            <button id="btnCopyJsonStr" class="btn btn-config" style="font-size:11px;">📋 复制 JSON</button>
+            <button id="btnApplyJsonStr" class="btn" style="font-size:11px;background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(16,185,129,0.45);">
+              📥 加载 JSON 覆盖
+            </button>
+          </div>
+          <textarea id="jsonBox" class="ctrl-textarea mono" rows="16" spellcheck="false"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast-msg">提示</div>
+
+  <script>
+    (function () {
+      const ZONES = {
+        input: { label: '① 投入端', color: '#f59e0b', colX: 0.13 },
+        ontology: { label: '② 本体中枢', color: '#06b6d4', colX: 0.38 },
+        agent: { label: '③ AI 自治执行', color: '#10b981', colX: 0.63 },
+        output: { label: '④ 产出端', color: '#eab308', colX: 0.87 }
+      };
+
+      const EDGE_COLORS = {
+        input: '#f59e0b',
+        ontology: '#06b6d4',
+        agent: '#10b981',
+        output: '#eab308',
+        risk: '#ef4444'
+      };
+
+      // Dual-Layer Event Catalog:
+      // Layer 1 (Mechanism): 'rule' (监控/阈值/制度/DOA/节律) | 'action' (实体动作/状态变更/交易/履约/拍板)
+      // Layer 2 (Business Semantics): nature ('计划节律'|'规则监控'|'市场订单·交易'|'外部行情·冲击'), domain, owner ('Agent自治'|'需人类拍板')
+      const DEFAULT_EVENT_RULES = [
+        {
+          id: 'ev_rhythm_cycle',
+          name: '周期经营盘点与账期结算',
+          layer: 'rule',
+          nature: '计划节律',
+          domain: '资金财务',
+          owner: 'Agent自治',
+          enabled: true,
+          weight: 1.0,
+          effect: { cashDelta: 1.5, demandMult: 1.03 },
+          summary: '按计划节拍完成自动对账、成本归集与资金池水位校准'
+        },
+        {
+          id: 'ev_order_burst',
+          name: '市场订单脉冲与渠道成交',
+          layer: 'action',
+          nature: '市场订单·交易',
+          domain: '市场交易',
+          owner: 'Agent自治',
+          enabled: true,
+          weight: 1.4,
+          effect: { demandMult: 1.12, priceMult: 1.02 },
+          summary: '获客与转化实体动作落地，生成新订单与实时回款脉冲'
+        },
+        {
+          id: 'ev_order_soft',
+          name: '自然流量回落与转化抖动',
+          layer: 'action',
+          nature: '市场订单·交易',
+          domain: '市场交易',
+          owner: 'Agent自治',
+          enabled: true,
+          weight: 0.9,
+          effect: { demandMult: 0.88 },
+          summary: '市场订单到达率出现无明显规律的阶段性回落，AI 自动调优投放素材'
+        },
+        {
+          id: 'ev_rule_doa_guard',
+          name: 'DOA 授权红线 / 高额支出拦截',
+          layer: 'rule',
+          nature: '规则监控',
+          domain: '治理主权',
+          owner: '需人类拍板',
+          enabled: true,
+          weight: 0.45,
+          incidentKey: 'compliance',
+          effect: { demandMult: 0.85 },
+          summary: '监控到超授权阈值动作，本体护栏自动熔断并升级老板签字'
+        },
+        {
+          id: 'ev_rule_stock_low',
+          name: '供应链缓冲/库存安全线预警',
+          layer: 'rule',
+          nature: '规则监控',
+          domain: '供给履约',
+          owner: 'Agent自治',
+          enabled: true,
+          weight: 0.65,
+          effect: { cogsMult: 1.08, demandMult: 0.95 },
+          summary: '触发库存/产能安全线规则，自动下达补货/排程动作并微调成本'
+        },
+        {
+          id: 'ev_mkt_supply_shock',
+          name: '外部行情：原材料涨价 / 物理断供',
+          layer: 'action',
+          nature: '外部行情·冲击',
+          domain: '供给履约',
+          owner: '需人类拍板',
+          enabled: true,
+          weight: 0.4,
+          incidentKey: 'supply',
+          effect: { cogsMult: 1.4, demandMult: 0.62 },
+          summary: '外部原料市场突发涨价或断供，需老板协调供应链或拍板放行'
+        },
+        {
+          id: 'ev_mkt_price_war',
+          name: '外部行情：竞品同质化降价内卷',
+          layer: 'action',
+          nature: '外部行情·冲击',
+          domain: '市场交易',
+          owner: '需人类拍板',
+          enabled: true,
+          weight: 0.4,
+          incidentKey: 'price',
+          effect: { priceMult: 0.78, demandMult: 0.78 },
+          summary: '外部市场竞争加剧导致客单价承压，需老板重塑品牌审美与产品差异化'
+        },
+        {
+          id: 'ev_action_agent_flywheel',
+          name: 'Agent 自治闭环沉淀规则飞轮',
+          layer: 'action',
+          nature: '规则监控',
+          domain: '治理主权',
+          owner: 'Agent自治',
+          enabled: true,
+          weight: 0.85,
+          effect: { demandMult: 1.05, priceMult: 1.02 },
+          summary: '实体执行结果回写本体对象，优化后续路由与交付效率'
+        }
+      ];
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      const PRESETS = {
+        opc: {
+          name: '一人公司 OPC (轻量数字产品)',
+          economics: { initialCash: 200, unitPrice: 500, unitCogs: 15, aiBudget: 3.5, payroll: 12.0, baseDemand: 3200, headcount: 2 },
+          levers: { supply: 92, brand: 90, trust: 82, doa: 88 },
+          eventConfig: { triggerMode: 'hybrid', marketScale: 1.0, rhythmSec: 8, orderJitter: 0.35, rules: deepClone(DEFAULT_EVENT_RULES) },
+          nodes: [
+            { id: 'in_cash', zone: 'input', name: '启动与运营资金池', sub: '初始 ¥200万 · 算力与投放', desc: '接收右侧营收现金流反哺，支撑算力、合规与扩张投入。', cost: 2.0, multiplier: 1.15, nx: 0.13, ny: 0.17 },
+            { id: 'in_supply', zone: 'input', name: '云基建与数字原料', sub: '全球云算力 / 模型 API', desc: '数字产品运行的底层算力与基础设施保障。', cost: 1.5, multiplier: 1.10, nx: 0.13, ny: 0.38 },
+            { id: 'in_brand', zone: 'input', name: '品牌审美与 0→1 定义', sub: '老板定义痛点与产品灵魂', desc: '决定产品差异化与高溢价的审美红线与产品构想。', cost: 3.0, multiplier: 1.45, nx: 0.13, ny: 0.59 },
+            { id: 'in_trust', zone: 'input', name: '信任背书与最终签字权', sub: '关键合作 · DOA 责任兜底', desc: '老板亲自担责的合规、大客户信任与资金签字权。', cost: 2.5, multiplier: 1.25, nx: 0.13, ny: 0.80 },
+
+            { id: 'on_obj', zone: 'ontology', name: '业务对象层 (Objects)', sub: '用户 · 订单 · 产品数字孪生', desc: '将业务数据映射为 AI 与人都能直接理解的实体对象。', cost: 1.0, multiplier: 1.25, nx: 0.38, ny: 0.25 },
+            { id: 'on_grd', zone: 'ontology', name: '规则与权限护栏 (Guardrails)', sub: '审美红线 · 预算与风控阈值', desc: '防止 AI 越权修改状态或偏离品牌审美的硬规则。', cost: 0.8, multiplier: 1.20, nx: 0.38, ny: 0.52 },
+            { id: 'on_act', zone: 'ontology', name: '原子写回动作 (Actions)', sub: '自动发布 · 计费 · 履约接口', desc: '带校验与审计的原子动作，保障执行安全可控。', cost: 1.0, multiplier: 1.30, nx: 0.38, ny: 0.79 },
+
+            { id: 'ag_mkt', zone: 'agent', name: '获客与内容矩阵 Agent', sub: '7×24 自动创作与投放测试', desc: '围绕品牌定位自动生成内容并筛选高意向用户。', cost: 1.2, multiplier: 1.40, nx: 0.63, ny: 0.20 },
+            { id: 'ag_prd', zone: 'agent', name: '产品研发与制造 Agent', sub: '高频迭代 · 自动测试上线', desc: '根据需求与规则自动生成产品功能与数字交付物。', cost: 1.5, multiplier: 1.55, nx: 0.63, ny: 0.48 },
+            { id: 'ag_ops', zone: 'agent', name: '履约客服与风控 Agent', sub: '自动交付 · 异常拦截升级', desc: '完成自动化交付、客服响应与风险红线扫描。', cost: 1.0, multiplier: 1.35, nx: 0.63, ny: 0.76 },
+
+            { id: 'out_prod', zone: 'output', name: '产品与服务交付量', sub: '标准化高质产品月交付', desc: '向市场交付的完整产品与服务规模。', cost: 0, multiplier: 1.25, nx: 0.87, ny: 0.22 },
+            { id: 'out_rev', zone: 'output', name: '营业收入与现金流', sub: '月度营收现金回笼', desc: '客户付费形成的现金流，直接回流反哺左侧资金池。', cost: 0, multiplier: 1.30, nx: 0.87, ny: 0.50 },
+            { id: 'out_ltv', zone: 'output', name: '净利润与品牌复利', sub: '纯利留存 · 口碑复购资产', desc: '扣除全口径投入后的净利润与长期品牌资产。', cost: 0, multiplier: 1.35, nx: 0.87, ny: 0.78 }
+          ],
+          edges: [
+            { id: 'e1', from: 'in_cash', to: 'on_obj', type: 'input', label: '资金注入' },
+            { id: 'e2', from: 'in_supply', to: 'on_obj', type: 'input', label: '算力资源' },
+            { id: 'e3', from: 'in_brand', to: 'on_grd', type: 'input', label: '审美/产品定义' },
+            { id: 'e4', from: 'in_trust', to: 'on_grd', type: 'input', label: 'DOA 权限红线' },
+            { id: 'e5', from: 'on_obj', to: 'ag_mkt', type: 'ontology', label: '对象上下文' },
+            { id: 'e6', from: 'on_grd', to: 'ag_prd', type: 'ontology', label: '质量护栏' },
+            { id: 'e7', from: 'ag_mkt', to: 'ag_prd', type: 'agent', label: '需求洞察' },
+            { id: 'e8', from: 'ag_prd', to: 'ag_ops', type: 'agent', label: '版本就绪' },
+            { id: 'e9', from: 'ag_ops', to: 'on_act', type: 'ontology', label: '触发 Action' },
+            { id: 'e10', from: 'on_act', to: 'out_prod', type: 'output', label: '产品交付' },
+            { id: 'e11', from: 'out_prod', to: 'out_rev', type: 'output', label: '营收转化' },
+            { id: 'e12', from: 'out_rev', to: 'out_ltv', type: 'output', label: '沉淀净利' },
+            { id: 'e13', from: 'out_rev', to: 'in_cash', type: 'output', label: '现金回流闭环' },
+            { id: 'e14', from: 'on_grd', to: 'in_trust', type: 'risk', label: '异常升级老板' }
+          ]
+        },
+
+        consumer: {
+          name: 'AI 驱动新消费品牌 (原料+渠道)',
+          economics: { initialCash: 500, unitPrice: 260, unitCogs: 78, aiBudget: 6.0, payroll: 38.0, baseDemand: 12000, headcount: 8 },
+          levers: { supply: 84, brand: 92, trust: 85, doa: 80 },
+          nodes: [
+            { id: 'in_cash', zone: 'input', name: '备货与品牌资金池', sub: '初始 ¥500万 · 原料与投放', desc: '支撑物理备货、包装开模与全渠道营销的资金。', cost: 8.0, multiplier: 1.15, nx: 0.13, ny: 0.18 },
+            { id: 'in_supply', zone: 'input', name: '物理原料与代工厂', sub: '配方原料 · 现场质检', desc: '老板把控的物理原材料采购、打样与产能排期。', cost: 14.0, multiplier: 1.20, nx: 0.13, ny: 0.44 },
+            { id: 'in_brand', zone: 'input', name: '品牌视觉与爆品定义', sub: '审美主权 · 包装与叙事', desc: '支撑品牌溢价与复购的核心审美与爆品定位。', cost: 6.0, multiplier: 1.50, nx: 0.13, ny: 0.72 },
+
+            { id: 'on_obj', zone: 'ontology', name: 'SKU 与库存数字孪生', sub: '批次库存 · 仓配 · 订单', desc: '实时同步工厂库存、云仓物流与各渠道销售数据。', cost: 2.0, multiplier: 1.25, nx: 0.38, ny: 0.28 },
+            { id: 'on_grd', zone: 'ontology', name: '调性与毛利红线护栏', sub: '价格底线 · 合规词过滤', desc: '防止 AI 促销乱压价或触发广告合规风险。', cost: 1.5, multiplier: 1.25, nx: 0.38, ny: 0.65 },
+
+            { id: 'ag_mkt', zone: 'agent', name: '内容矩阵与投放 Agent', sub: '批量素材测试与 ROI 优化', desc: '在视觉规范内自动生成种草素材并调优投放。', cost: 2.5, multiplier: 1.45, nx: 0.63, ny: 0.25 },
+            { id: 'ag_prd', zone: 'agent', name: '柔性排产与履约 Agent', sub: '销量预测驱动补货发货', desc: '根据动销预测自动生成补货单并调度云仓发货。', cost: 2.0, multiplier: 1.35, nx: 0.63, ny: 0.65 },
+
+            { id: 'out_prod', zone: 'output', name: '实物商品月交付量', sub: '高周转动销 · 准时发货', desc: '送达消费者的实物商品总量与周转效率。', cost: 0, multiplier: 1.25, nx: 0.87, ny: 0.25 },
+            { id: 'out_rev', zone: 'output', name: '全渠道营业收入', sub: '自营与渠道销售回款', desc: '多渠道销售汇聚的月度营收现金流。', cost: 0, multiplier: 1.30, nx: 0.87, ny: 0.53 },
+            { id: 'out_ltv', zone: 'output', name: '品牌净利润与复购', sub: '溢价利润 · 会员复购率', desc: '扣除原料与投放后的净利润与品牌复利。', cost: 0, multiplier: 1.38, nx: 0.87, ny: 0.80 }
+          ],
+          edges: [
+            { id: 'c1', from: 'in_cash', to: 'on_obj', type: 'input', label: '备货资金' },
+            { id: 'c2', from: 'in_supply', to: 'on_obj', type: 'input', label: '原料/产能' },
+            { id: 'c3', from: 'in_brand', to: 'on_grd', type: 'input', label: '品牌红线' },
+            { id: 'c4', from: 'on_obj', to: 'ag_mkt', type: 'ontology', label: '库存/人群' },
+            { id: 'c5', from: 'on_grd', to: 'ag_mkt', type: 'ontology', label: '调性约束' },
+            { id: 'c6', from: 'ag_mkt', to: 'ag_prd', type: 'agent', label: '动销预测' },
+            { id: 'c7', from: 'ag_prd', to: 'out_prod', type: 'output', label: '履约交付' },
+            { id: 'c8', from: 'out_prod', to: 'out_rev', type: 'output', label: '销售回款' },
+            { id: 'c9', from: 'out_rev', to: 'out_ltv', type: 'output', label: '品牌纯利' },
+            { id: 'c10', from: 'out_rev', to: 'in_cash', type: 'output', label: '现金回流闭环' },
+            { id: 'c11', from: 'on_grd', to: 'in_supply', type: 'risk', label: '断供升级老板' }
+          ]
+        },
+
+        manufacturing: {
+          name: '智能制造 / 实体连锁小微',
+          economics: { initialCash: 800, unitPrice: 1200, unitCogs: 460, aiBudget: 8.0, payroll: 65.0, baseDemand: 3800, headcount: 16 },
+          levers: { supply: 88, brand: 75, trust: 88, doa: 76 },
+          nodes: [
+            { id: 'm_cash', zone: 'input', name: '厂房与营运资金池', sub: '初始 ¥800万 · 重资产投入', desc: '支持设备运维、大宗原料采购与日常周转。', cost: 18.0, multiplier: 1.10, nx: 0.13, ny: 0.22 },
+            { id: 'm_sup', zone: 'input', name: '物理产线与大宗原料', sub: '机台设备 · 现场技师', desc: '物理世界的机器设备、现场操作与原材料供应。', cost: 26.0, multiplier: 1.25, nx: 0.13, ny: 0.50 },
+            { id: 'm_trs', zone: 'input', name: '大客户信任与安全签字', sub: '核心订单 · 安全合规兜底', desc: '老板亲自维护的大客户关系与安全生产签字权。', cost: 10.0, multiplier: 1.35, nx: 0.13, ny: 0.78 },
+
+            { id: 'm_on', zone: 'ontology', name: '工厂数字孪生本体', sub: '机台状态 · 物料 · 订单', desc: '将设备状态、原料批次与客户交期映射为统一对象。', cost: 3.0, multiplier: 1.30, nx: 0.38, ny: 0.34 },
+            { id: 'm_grd', zone: 'ontology', name: '工艺良率与安全护栏', sub: '公差标准 · 交期预警', desc: '设定工艺参数红线与高风险采购拦截规则。', cost: 2.0, multiplier: 1.25, nx: 0.38, ny: 0.68 },
+
+            { id: 'm_ag1', zone: 'agent', name: '智能排产与质检 Agent', sub: '最优排程 · 瑕疵识别', desc: '减少换线停机损耗并自动筛查不良品。', cost: 3.5, multiplier: 1.45, nx: 0.63, ny: 0.34 },
+            { id: 'm_ag2', zone: 'agent', name: '报价履约与对账 Agent', sub: '自动核价 · 物流调度', desc: '按实时成本报价、调度物流并自动对账。', cost: 2.5, multiplier: 1.30, nx: 0.63, ny: 0.68 },
+
+            { id: 'm_o1', zone: 'output', name: '高良率成品交付量', sub: '准时交付 · 损耗降低', desc: '按时按质交付给客户或门店的实体产品。', cost: 0, multiplier: 1.25, nx: 0.87, ny: 0.25 },
+            { id: 'm_o2', zone: 'output', name: '合同回款与营收', sub: '月度营收现金流入', desc: '订单交付产生的营收现金流。', cost: 0, multiplier: 1.30, nx: 0.87, ny: 0.53 },
+            { id: 'm_o3', zone: 'output', name: '制造净利润与复购', sub: '降本增效沉淀纯利', desc: '降低废品与沟通内耗后释放的净利润。', cost: 0, multiplier: 1.30, nx: 0.87, ny: 0.80 }
+          ],
+          edges: [
+            { id: 'me1', from: 'm_cash', to: 'm_on', type: 'input', label: '营运资金' },
+            { id: 'me2', from: 'm_sup', to: 'm_on', type: 'input', label: '产线/原料' },
+            { id: 'me3', from: 'm_trs', to: 'm_grd', type: 'input', label: '安全/合同红线' },
+            { id: 'me4', from: 'm_on', to: 'm_ag1', type: 'ontology', label: '产能孪生' },
+            { id: 'me5', from: 'm_grd', to: 'm_ag1', type: 'ontology', label: '良率约束' },
+            { id: 'me6', from: 'm_ag1', to: 'm_ag2', type: 'agent', label: '完工入库' },
+            { id: 'me7', from: 'm_ag2', to: 'm_o1', type: 'output', label: '准时交付' },
+            { id: 'me8', from: 'm_o1', to: 'm_o2', type: 'output', label: '订单回款' },
+            { id: 'me9', from: 'm_o2', to: 'm_o3', type: 'output', label: '沉淀净利' },
+            { id: 'me10', from: 'm_o2', to: 'm_cash', type: 'output', label: '现金回流闭环' },
+            { id: 'me11', from: 'm_grd', to: 'm_trs', type: 'risk', label: '故障/超额升级' }
+          ]
+        },
+
+        blank: {
+          name: '空白自定义企业 (从0搭起)',
+          economics: { initialCash: 100, unitPrice: 300, unitCogs: 50, aiBudget: 2.0, payroll: 10.0, baseDemand: 1500, headcount: 2 },
+          levers: { supply: 80, brand: 80, trust: 80, doa: 80 },
+          nodes: [
+            { id: 'b_in', zone: 'input', name: '老板资金与资源投入', sub: '自定义投入起点', desc: '点击顶部配置面板添加更多投入节点。', cost: 3.0, multiplier: 1.2, nx: 0.13, ny: 0.48 },
+            { id: 'b_on', zone: 'ontology', name: '业务本体与规则中枢', sub: '连接人与 AI 的翻译层', desc: '定义核心对象与权限护栏。', cost: 1.0, multiplier: 1.2, nx: 0.38, ny: 0.48 },
+            { id: 'b_ag', zone: 'agent', name: '核心业务自治 Agent', sub: '7×24 自动化执行', desc: '执行核心业务流程并回写状态。', cost: 1.5, multiplier: 1.3, nx: 0.63, ny: 0.48 },
+            { id: 'b_out', zone: 'output', name: '产品交付与营收产出', sub: '营收与利润闭环', desc: '产生产品价值、营收与利润回流。', cost: 0, multiplier: 1.25, nx: 0.87, ny: 0.48 }
+          ],
+          edges: [
+            { id: 'be1', from: 'b_in', to: 'b_on', type: 'input', label: '投入驱动' },
+            { id: 'be2', from: 'b_on', to: 'b_ag', type: 'ontology', label: '规则翻译' },
+            { id: 'be3', from: 'b_ag', to: 'b_out', type: 'output', label: '产出交付' },
+            { id: 'be4', from: 'b_out', to: 'b_in', type: 'output', label: '利润回流闭环' }
+          ]
+        }
+      };
+
+      // Seed realistic monthly fluctuation series so the trend chart shows organic movement
+      function makeInitialSeries(baseRev, baseProfit, baseCost) {
+        const rev = [];
+        const prof = [];
+        const cost = [];
+        const wave = [-0.08, -0.04, 0.03, -0.02, 0.05, 0.02, 0.07, 0.04, 0.09, 0.06, 0.11, 0.08];
+        for (let i = 0; i < wave.length; i++) {
+          const r = Math.max(5, baseRev * (1 + wave[i] * 0.65));
+          const c = Math.max(2, baseCost * (1 + Math.sin(i * 1.1) * 0.06));
+          const p = r - c;
+          rev.push(Number(r.toFixed(1)));
+          cost.push(Number(c.toFixed(1)));
+          prof.push(Number(p.toFixed(1)));
+        }
+        return { rev, prof, cost };
+      }
+
+      const initSeries = makeInitialSeries(160, 128.6, 31.4);
+
+      const state = {
+        presetKey: 'opc',
+        model: deepClone(PRESETS.opc),
+        running: true,
+        speed: 1,
+        selectedId: null,
+        hoveredId: null,
+        draggingId: null,
+        dragOffset: { x: 0, y: 0 },
+        incident: null, // 'supply' | 'price' | 'compliance' | null
+        logFilter: 'ALL', // 'ALL' | 'rule' | 'action' | 'human'
+        governanceMode: 'manual', // 'manual' | 'relaxed' | 'prudent'
+        autoDecisionAcc: 0,
+        blockingMode: true, // 模式 B: 关键卡点阻滞开关
+        blockedZone: null, // 'supply' | 'price' | 'compliance' | null
+        runtimeMods: { demandMult: 1.0, priceMult: 1.0, cogsMult: 1.0 },
+        cumCashDelta: 0,
+        particles: [],
+        spawnAcc: 0,
+        sampleAcc: 0,
+        rhythmAcc: 0,
+        randomEvAcc: 0,
+        simElapsedSec: 0,
+        cumRevenueWan: 0,
+        cumCostWan: 0,
+        cumProfitWan: 0,
+        cumOrders: 0,
+        lastTime: 0,
+        tickIndex: 12,
+        seriesRev: initSeries.rev,
+        seriesProf: initSeries.prof,
+        seriesCost: initSeries.cost,
+        metrics: {}
+      };
+
+      const simCanvas = document.getElementById('simCanvas');
+      const simCtx = simCanvas.getContext('2d');
+      const canvasHost = document.getElementById('canvasHost');
+      const trendCanvas = document.getElementById('trendCanvas');
+      const trendCtx = trendCanvas.getContext('2d');
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function toast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = String(msg || '');
+        toastEl.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('visible');
+        }, 2600);
+      }
+
+      function pushLog(tag, text, color = '#38bdf8', meta = {}) {
+        const list = document.getElementById('logFeed');
+        if (!list) return;
+        const layer = meta.layer || 'action';
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+        const item = document.createElement('div');
+        item.className = 'log-entry';
+        item.dataset.layer = layer;
+        const label = meta.nature ? `${tag}·${meta.nature}` : tag;
+        item.innerHTML = `
+          <span class="log-badge mono" style="background:${color}22;color:${color};border:1px solid ${color}55;">${label}</span>
+          <div style="flex:1;color:#cbd5e1;line-height:1.35;word-break:break-word;">
+            <span>${text}</span>
+            <span class="mono" style="font-size:9px;color:#64748b;margin-left:4px;">${timeStr}</span>
+          </div>
+        `;
+        list.prepend(item);
+        while (list.children.length > 26) list.removeChild(list.lastChild);
+      }
+
+      function ensureEventConfig() {
+        if (!state.model.eventConfig) {
+          state.model.eventConfig = {
+            triggerMode: 'hybrid',
+            marketScale: 1.0,
+            rhythmSec: 8,
+            orderJitter: 0.35,
+            rules: deepClone(DEFAULT_EVENT_RULES)
+          };
+        }
+        return state.model.eventConfig;
+      }
+
+      // --- Dual-Layer Event Engine (Rule Events + Entity Action Events) ---
+      function triggerBusinessEvent(rule, sourceHint = '引擎触发') {
+        if (!rule) return;
+        const eff = rule.effect || {};
+
+        // Decay runtime modifiers smoothly toward 1.0 and apply event delta
+        state.runtimeMods.demandMult = Math.max(0.45, Math.min(1.65,
+          1 + (state.runtimeMods.demandMult - 1) * 0.65 + ((eff.demandMult || 1) - 1)
+        ));
+        state.runtimeMods.priceMult = Math.max(0.65, Math.min(1.35,
+          1 + (state.runtimeMods.priceMult - 1) * 0.65 + ((eff.priceMult || 1) - 1)
+        ));
+        state.runtimeMods.cogsMult = Math.max(0.75, Math.min(1.8,
+          1 + (state.runtimeMods.cogsMult - 1) * 0.65 + ((eff.cogsMult || 1) - 1)
+        ));
+
+        if (eff.cashDelta) {
+          state.cumCashDelta += Number(eff.cashDelta);
+        }
+
+        // Emit visual tokens along matching edges
+        const matchingEdges = state.model.edges.filter(e => {
+          if (rule.domain === '市场交易') return e.type === 'agent' || e.type === 'output';
+          if (rule.domain === '供给履约') return e.type === 'input' || e.type === 'ontology';
+          if (rule.domain === '资金财务') return e.type === 'output' || e.type === 'input';
+          return e.type === 'ontology' || e.type === 'risk';
+        });
+        matchingEdges.slice(0, 2).forEach(ed => emitToken(ed));
+
+        // If rule requires human decision / escalation, open incident banner & emit risk token
+        if (rule.owner === '需人类拍板' && rule.incidentKey && !state.incident) {
+          const riskEdges = state.model.edges.filter(e => e.type === 'risk');
+          riskEdges.forEach(re => emitToken(re));
+          startIncident(
+            rule.incidentKey,
+            `[${rule.nature}] ${rule.name}`,
+            `${rule.summary}（来源：${sourceHint}，请老板拍板处置或收紧授权）。`
+          );
+          return;
+        }
+
+        const badgeColor = rule.layer === 'rule' ? '#38bdf8' : '#10b981';
+        pushLog(
+          rule.layer === 'rule' ? '规则判定' : '实体动作',
+          `[${sourceHint}] ${rule.name} — ${rule.summary}`,
+          badgeColor,
+          { layer: rule.layer, nature: rule.nature, domain: rule.domain, owner: rule.owner }
+        );
+      }
+
+      function stepEventEngine(dt) {
+        const cfg = ensureEventConfig();
+        const rules = (cfg.rules || []).filter(r => r.enabled !== false);
+        if (!rules.length) return;
+
+        // 1. Plan / Rhythm Rule Events (Deterministic interval)
+        const rhythmPeriod = Math.max(3, Number(cfg.rhythmSec) || 8);
+        state.rhythmAcc += dt;
+        if (state.rhythmAcc >= rhythmPeriod) {
+          state.rhythmAcc = 0;
+          const rhythmRule = rules.find(r => r.nature === '计划节律');
+          if (rhythmRule) {
+            triggerBusinessEvent(rhythmRule, '计划节拍');
+          }
+        }
+
+        // 2. Rule Condition / Threshold Watchers (State-driven)
+        const lev = state.model.levers;
+        if (lev.supply < 45 && !state.incident) {
+          const lowSupRule = rules.find(r => r.id === 'ev_rule_stock_low');
+          if (lowSupRule && Math.random() < 0.08) {
+            triggerBusinessEvent(lowSupRule, '条件哨兵·低供应链');
+          }
+        }
+        if (lev.doa > 92 && !state.incident && cfg.triggerMode !== 'rhythm_order') {
+          const doaRule = rules.find(r => r.id === 'ev_rule_doa_guard');
+          if (doaRule && Math.random() < 0.04) {
+            triggerBusinessEvent(doaRule, '条件哨兵·高授权阈值');
+          }
+        }
+
+        // 3. Market Orders & External行情/Shock Sampling
+        const baseInterval = cfg.triggerMode === 'stress_heavy' ? 2.4 : (cfg.triggerMode === 'rhythm_order' ? 4.2 : 3.4);
+        state.randomEvAcc += dt;
+        if (state.randomEvAcc >= baseInterval) {
+          state.randomEvAcc = 0;
+
+          const mScale = Number(cfg.marketScale) || 1.0;
+          const jitter = Number(cfg.orderJitter) || 0.35;
+          const candidates = rules.filter(r => {
+            if (r.nature === '计划节律') return false;
+            if (cfg.triggerMode === 'rhythm_order' && r.nature === '外部行情·冲击') return false;
+            return true;
+          });
+
+          if (candidates.length > 0) {
+            const weighted = candidates.map(r => {
+              let w = Number(r.weight) || 1.0;
+              if (r.nature === '外部行情·冲击') w *= mScale;
+              if (r.nature === '市场订单·交易') w *= (1 + (Math.random() * 2 - 1) * jitter);
+              return { rule: r, weight: Math.max(0.05, w) };
+            });
+            const totalW = weighted.reduce((acc, item) => acc + item.weight, 0);
+            let roll = Math.random() * totalW;
+            for (let i = 0; i < weighted.length; i++) {
+              roll -= weighted[i].weight;
+              if (roll <= 0) {
+                triggerBusinessEvent(weighted[i].rule, weighted[i].rule.nature);
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      function findNode(id) {
+        if (!id || !state.model || !Array.isArray(state.model.nodes)) return null;
+        return state.model.nodes.find(n => n.id === id) || null;
+      }
+
+      function getNodeBox(node, w, h) {
+        const scale = w < 640 ? 0.82 : 1;
+        const boxW = Math.max(96, Math.min(w * 0.21, 168 * scale));
+        const boxH = Math.max(46, 56 * scale);
+        const cx = (node.nx || 0.5) * w;
+        const cy = (node.ny || 0.5) * h;
+        const x = Math.max(6, Math.min(w - boxW - 6, cx - boxW / 2));
+        const y = Math.max(26, Math.min(h - boxH - 8, cy - boxH / 2));
+        return {
+          x,
+          y,
+          w: boxW,
+          h: boxH,
+          cx: x + boxW / 2,
+          cy: y + boxH / 2,
+          s: scale
+        };
+      }
+
+      function getMarketPhaseInfo(simSec) {
+        // Each 12 simulated seconds = 1 simulated month (144s = 12 months / 1 year cycle)
+        const monthIndex = Math.floor(simSec / 12) % 12; // 0..11
+        const decadeIndex = Math.floor((simSec % 12) / 4); // 0:上旬 1:中旬 2:下旬
+        const yearNum = Math.floor(simSec / 144) + 1;
+        const quarterNum = Math.floor(monthIndex / 3) + 1;
+        const decadeNames = ['上旬', '中旬', '下旬'];
+
+        const phases = [
+          { name: '开年复苏期', color: '#38bdf8', hint: '新周期启动，客户预算逐步释放', demand: 0.96, price: 1.0, cogs: 1.0 },
+          { name: '稳态爬坡期', color: '#34d399', hint: '闭环运转顺畅，交付与转化稳步抬升', demand: 1.03, price: 1.02, cogs: 0.99 },
+          { name: '春促旺季期', color: '#fde047', hint: '市场需求活跃，订单脉冲频发', demand: 1.15, price: 1.04, cogs: 1.02 },
+          { name: '原料波动期', color: '#fb923c', hint: '供应链/渠道成本扰动，关注毛利护栏', demand: 0.98, price: 1.0, cogs: 1.12 },
+          { name: '年中蓄力期', color: '#67e8f9', hint: '整理规则与库存结构，蓄力下一波放量', demand: 0.95, price: 1.0, cogs: 0.98 },
+          { name: '大促冲量期', color: '#facc15', hint: '流量与成交双升，考验履约吞吐与自治率', demand: 1.22, price: 1.05, cogs: 1.04 },
+          { name: '淡季整固期', color: '#94a3b8', hint: '市场增速放缓，适合沉淀规则与降本增效', demand: 0.88, price: 0.98, cogs: 0.97 },
+          { name: '秋分回暖期', color: '#34d399', hint: '需求回暖，复购与老客转化改善', demand: 1.06, price: 1.02, cogs: 1.0 },
+          { name: '竞争博弈期', color: '#f87171', hint: '同行动作频发，品牌溢价与差异化至关重要', demand: 0.93, price: 0.92, cogs: 1.03 },
+          { name: '双十一/Q4爆发', color: '#fde047', hint: '年度高景气窗口，营收与交付峰值时段', demand: 1.28, price: 1.06, cogs: 1.05 },
+          { name: '年末冲刺期', color: '#38bdf8', hint: '冲刺年度目标，关注回款与资金池水位', demand: 1.12, price: 1.03, cogs: 1.01 },
+          { name: '年终结算期', color: '#c084fc', hint: '盘点全年账本与沉淀飞轮，准备新一年循环', demand: 0.97, price: 1.0, cogs: 0.99 }
+        ];
+
+        const phase = phases[monthIndex] || phases[0];
+        return {
+          clockText: `第 ${yearNum} 年 · Q${quarterNum} · ${monthIndex + 1}月 · ${decadeNames[decadeIndex]}`,
+          phase
+        };
+      }
+
+      // --- 1. Business Ledger & Simulation Metrics ---
+      function recalcMetrics(recordPoint = false) {
+        const eco = state.model.economics;
+        const lev = state.model.levers;
+        const nodes = state.model.nodes;
+        const edges = state.model.edges;
+        const timeInfo = getMarketPhaseInfo(state.simElapsedSec);
+
+        let fixedNodeCost = 0;
+        const zFactor = { input: 1, ontology: 1, agent: 1, output: 1 };
+        nodes.forEach(n => {
+          fixedNodeCost += Number(n.cost || 0);
+          const m = Number(n.multiplier || 1);
+          zFactor[n.zone] = (zFactor[n.zone] || 1) * (1 + (m - 1) * 0.22);
+        });
+
+        const linkBoost = 1 + Math.min(0.4, edges.length * 0.016);
+        const supR = lev.supply / 100;
+        const brdR = lev.brand / 100;
+        const trsR = lev.trust / 100;
+        const doaR = lev.doa / 100;
+
+        const shockFactor = state.incident === 'supply' ? 0.62 :
+                            (state.incident === 'price' ? 0.78 :
+                            (state.incident === 'compliance' ? 0.85 : 1.0));
+
+        const orders = Math.max(1, Math.round(
+          eco.baseDemand * zFactor.ontology * zFactor.agent * linkBoost *
+          (0.5 + 0.5 * supR) * (0.7 + 0.3 * doaR) * shockFactor *
+          state.runtimeMods.demandMult * timeInfo.phase.demand
+        ));
+
+        const priceMult = (0.75 + brdR * 0.48 + trsR * 0.24) *
+          (state.incident === 'price' ? 0.78 : 1.0) * state.runtimeMods.priceMult * timeInfo.phase.price;
+        const unitPrice = Math.max(1, Math.round(eco.unitPrice * priceMult));
+
+        const revWan = (orders * unitPrice) / 10000;
+        const cogsMult = (state.incident === 'supply' ? 1.4 : 1.0) * state.runtimeMods.cogsMult * timeInfo.phase.cogs;
+        const cogsWan = (orders * eco.unitCogs * cogsMult) / 10000;
+        const costWan = cogsWan + fixedNodeCost + Number(eco.aiBudget || 0) + Number(eco.payroll || 0);
+        const profitWan = revWan - costWan;
+
+        if (recordPoint && state.running) {
+          // Each sampling step represents a 10-day (1/3 month) operating slice
+          const sliceFactor = (1 / 3) * state.speed;
+          state.cumCashDelta += profitWan * sliceFactor;
+          state.cumRevenueWan += revWan * sliceFactor;
+          state.cumCostWan += costWan * sliceFactor;
+          state.cumProfitWan += profitWan * sliceFactor;
+          state.cumOrders += Math.round(orders * sliceFactor);
+        }
+        const cashWan = Math.max(0, Number(eco.initialCash || 0) + state.cumCashDelta);
+
+        const agCount = nodes.filter(n => n.zone === 'agent').length;
+        const onCount = nodes.filter(n => n.zone === 'ontology').length;
+        const autoRate = Math.max(15, Math.min(96, Math.round(
+          doaR * 54 + Math.min(24, agCount * 6) + Math.min(16, onCount * 4.5) - (state.incident ? 16 : 0)
+        )));
+
+        state.metrics = { orders, unitPrice, revWan, costWan, cogsWan, fixedNodeCost, profitWan, cashWan, autoRate };
+
+        document.getElementById('headerPresetBadge').textContent = state.model.name;
+        document.getElementById('kpiRev').textContent = `¥ ${revWan.toFixed(1)} 万`;
+        document.getElementById('kpiRevSub').textContent = `月交付 ${orders.toLocaleString()} 单 · 客单价 ¥${unitPrice}`;
+
+        document.getElementById('kpiCost').textContent = `¥ ${costWan.toFixed(1)} 万`;
+        document.getElementById('kpiCostSub').textContent = `原料 ¥${cogsWan.toFixed(1)}万 + 固定/算力/人力 ¥${Math.max(0, costWan - cogsWan).toFixed(1)}万`;
+
+        const profEl = document.getElementById('kpiProfit');
+        profEl.textContent = `${profitWan >= 0 ? '+' : ''}¥ ${profitWan.toFixed(1)} 万`;
+        profEl.style.color = profitWan >= 0 ? '#34d399' : '#f87171';
+        document.getElementById('kpiProfitSub').textContent =
+          `现金池 ¥${cashWan.toFixed(1)} 万 · ${profitWan >= 0 ? '正向造血闭环' : '需关注现金跑道'}`;
+
+        document.getElementById('kpiAuto').textContent = `${autoRate}.0%`;
+        document.getElementById('kpiAutoSub').textContent = `仅 ${(100 - autoRate).toFixed(1)}% 关键边界需老板拍板`;
+
+        const hTag = document.getElementById('kpiHealthTag');
+        if (state.incident) {
+          hTag.textContent = '异常升级';
+          hTag.style.color = '#f87171';
+        } else if (profitWan < 0) {
+          hTag.textContent = '负现金流';
+          hTag.style.color = '#fbbf24';
+        } else {
+          hTag.textContent = '稳态运行';
+          hTag.style.color = '#34d399';
+        }
+
+        document.getElementById('ledgerInBody').innerHTML = `
+          <div>原料/COGS: <b class="mono" style="color:#fdba74;">¥${cogsWan.toFixed(1)}万</b></div>
+          <div>节点固定: <b class="mono" style="color:#fdba74;">¥${fixedNodeCost.toFixed(1)}万</b></div>
+          <div>AI 算力: <b class="mono" style="color:#67e8f9;">¥${Number(eco.aiBudget).toFixed(1)}万</b></div>
+          <div>人力薪酬: <b class="mono" style="color:#e2e8f0;">¥${Number(eco.payroll).toFixed(1)}万</b></div>
+        `;
+
+        document.getElementById('ledgerOutBody').innerHTML = `
+          <div>交付产品: <b class="mono" style="color:#fde047;">${orders.toLocaleString()}单</b></div>
+          <div>总营收: <b class="mono" style="color:#fde047;">¥${revWan.toFixed(1)}万</b></div>
+          <div>净利润: <b class="mono" style="color:${profitWan >= 0 ? '#34d399' : '#f87171'};">¥${profitWan.toFixed(1)}万</b></div>
+          <div>自治比例: <b class="mono" style="color:#67e8f9;">${autoRate}%</b></div>
+        `;
+
+        document.getElementById('valSupply').textContent = `${lev.supply}%`;
+        document.getElementById('valBrand').textContent = `${lev.brand}%`;
+        document.getElementById('valTrust').textContent = `${lev.trust}%`;
+        document.getElementById('valDoa').textContent = `${lev.doa}%`;
+        document.getElementById('slSupply').value = lev.supply;
+        document.getElementById('slBrand').value = lev.brand;
+        document.getElementById('slTrust').value = lev.trust;
+        document.getElementById('slDoa').value = lev.doa;
+
+        document.getElementById('stageStatsHud').textContent =
+          `NODES: ${nodes.length} · LINKS: ${edges.length} · ${state.incident ? 'ESCALATED' : 'CLOSED LOOP'}`;
+
+        // Sync Timeline, Market Phase & Cumulative Performance bar
+        document.getElementById('simClockText').textContent = timeInfo.clockText;
+        const mBadge = document.getElementById('marketPhaseBadge');
+        mBadge.style.color = timeInfo.phase.color;
+        mBadge.style.borderColor = `${timeInfo.phase.color}66`;
+        document.getElementById('marketPhaseText').textContent = timeInfo.phase.name;
+        document.getElementById('marketPhaseHint').textContent = timeInfo.phase.hint;
+
+        document.getElementById('cumRevText').textContent = `¥${state.cumRevenueWan.toFixed(1)}万`;
+        document.getElementById('cumCostText').textContent = `¥${state.cumCostWan.toFixed(1)}万`;
+        const cumProfEl = document.getElementById('cumProfitText');
+        cumProfEl.textContent = `${state.cumProfitWan >= 0 ? '+' : ''}¥${state.cumProfitWan.toFixed(1)}万`;
+        cumProfEl.style.color = state.cumProfitWan >= 0 ? '#34d399' : '#f87171';
+        document.getElementById('cumOrdersText').textContent = `${state.cumOrders.toLocaleString()}单`;
+
+        if (recordPoint) {
+          state.tickIndex++;
+          const jitter = Math.sin(state.tickIndex * 0.85) * 0.045 + Math.cos(state.tickIndex * 1.9) * 0.025;
+          const rPt = Math.max(1, revWan * (1 + jitter));
+          const cPt = Math.max(1, costWan * (1 - jitter * 0.35));
+          const pPt = rPt - cPt;
+
+          state.seriesRev.push(Number(rPt.toFixed(1)));
+          state.seriesCost.push(Number(cPt.toFixed(1)));
+          state.seriesProf.push(Number(pPt.toFixed(1)));
+
+          if (state.seriesRev.length > 16) {
+            state.seriesRev.shift();
+            state.seriesCost.shift();
+            state.seriesProf.shift();
+          }
+        }
+
+        drawBoundedTrendChart();
+      }
+
+      // --- 2. Strictly Bounded Trend Chart (Zero Overflow Guaranteed) ---
+      function drawBoundedTrendChart() {
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const rect = trendCanvas.parentElement.getBoundingClientRect();
+        const cw = Math.max(120, Math.floor(rect.width));
+        const ch = Math.max(90, Math.floor(rect.height));
+
+        trendCanvas.width = cw * dpr;
+        trendCanvas.height = ch * dpr;
+
+        trendCtx.save();
+        trendCtx.scale(dpr, dpr);
+        trendCtx.clearRect(0, 0, cw, ch);
+
+        // Reserved legend strip at top (0..22px) + strict plot box below
+        const legendH = 22;
+        const padLeft = 8;
+        const padRight = 8;
+        const padTop = legendH + 8;
+        const padBottom = 10;
+
+        const plotX = padLeft;
+        const plotY = padTop;
+        const plotW = Math.max(20, cw - padLeft - padRight);
+        const plotH = Math.max(20, ch - padTop - padBottom);
+
+        // Draw top legend inside safe bounds
+        trendCtx.font = '600 9.5px sans-serif';
+        trendCtx.textBaseline = 'middle';
+        trendCtx.textAlign = 'left';
+
+        const legends = [
+          { label: '营收', color: '#eab308', x: 8 },
+          { label: '净利', color: '#10b981', x: 54 },
+          { label: '投入', color: '#f59e0b', x: 100 }
+        ];
+        legends.forEach(lg => {
+          trendCtx.fillStyle = lg.color;
+          trendCtx.fillRect(lg.x, 11, 8, 2.5);
+          trendCtx.fillStyle = '#cbd5e1';
+          trendCtx.fillText(lg.label, lg.x + 11, 11.5);
+        });
+
+        // Clip all line & grid drawing strictly inside [plotX, plotY, plotW, plotH]
+        trendCtx.save();
+        trendCtx.beginPath();
+        trendCtx.rect(plotX, plotY, plotW, plotH);
+        trendCtx.clip();
+
+        // Horizontal reference lines
+        trendCtx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+        trendCtx.lineWidth = 1;
+        [0.25, 0.5, 0.75].forEach(ratio => {
+          const gy = plotY + plotH * ratio;
+          trendCtx.beginPath();
+          trendCtx.moveTo(plotX, gy);
+          trendCtx.lineTo(plotX + plotW, gy);
+          trendCtx.stroke();
+        });
+
+        const allVals = [...state.seriesRev, ...state.seriesProf, ...state.seriesCost];
+        const rawMax = Math.max(...allVals, 10);
+        const rawMin = Math.min(...allVals, 0);
+        const span = Math.max(5, (rawMax - rawMin) * 1.16);
+        const minBound = rawMin - span * 0.06;
+
+        const toX = (idx, len) => {
+          if (len <= 1) return plotX + plotW * 0.5;
+          const rawX = plotX + (idx / (len - 1)) * plotW;
+          return Math.max(plotX + 2, Math.min(plotX + plotW - 2, rawX));
+        };
+
+        const toY = (val) => {
+          const norm = (val - minBound) / span;
+          const rawY = plotY + plotH - norm * plotH;
+          return Math.max(plotY + 2, Math.min(plotY + plotH - 2, rawY));
+        };
+
+        const plotSeries = (arr, color, isDashed) => {
+          if (!arr || arr.length < 2) return;
+          trendCtx.beginPath();
+          trendCtx.strokeStyle = color;
+          trendCtx.lineWidth = 1.8;
+          trendCtx.setLineDash(isDashed ? [3.5, 3] : []);
+          arr.forEach((v, idx) => {
+            const x = toX(idx, arr.length);
+            const y = toY(v);
+            if (idx === 0) trendCtx.moveTo(x, y);
+            else trendCtx.lineTo(x, y);
+          });
+          trendCtx.stroke();
+          trendCtx.setLineDash([]);
+
+          // Latest point marker clamped inside box
+          const lastX = toX(arr.length - 1, arr.length);
+          const lastY = toY(arr[arr.length - 1]);
+          trendCtx.beginPath();
+          trendCtx.arc(lastX, lastY, 2.8, 0, Math.PI * 2);
+          trendCtx.fillStyle = color;
+          trendCtx.fill();
+        };
+
+        plotSeries(state.seriesCost, '#f59e0b', true);
+        plotSeries(state.seriesProf, '#10b981', false);
+        plotSeries(state.seriesRev, '#eab308', false);
+
+        trendCtx.restore(); // Remove clip
+        trendCtx.restore(); // Remove DPR scale
+      }
+
+      // --- 3. Central 4-Zone Simulation Canvas ---
+      function getEdgeBezier(edge, w, h) {
+        const n1 = findNode(edge.from);
+        const n2 = findNode(edge.to);
+        if (!n1 || !n2) return null;
+
+        const b1 = getNodeBox(n1, w, h);
+        const b2 = getNodeBox(n2, w, h);
+
+        let p0 = { x: b1.cx, y: b1.cy };
+        let p3 = { x: b2.cx, y: b2.cy };
+        let p1 = { x: p0.x, y: p0.y };
+        let p2 = { x: p3.x, y: p3.y };
+
+        if (n1.zone === 'output' && n2.zone === 'input') {
+          p0 = { x: b1.cx, y: b1.y + b1.h };
+          p3 = { x: b2.cx, y: b2.y + b2.h };
+          const arcY = Math.min(h - 12, Math.max(p0.y, p3.y) + 64);
+          p1 = { x: p0.x, y: arcY };
+          p2 = { x: p3.x, y: arcY };
+        } else if (edge.type === 'risk') {
+          p0 = { x: b1.x, y: b1.cy + 6 };
+          p3 = { x: b2.x + b2.w, y: b2.cy + 6 };
+          const mx = (p0.x + p3.x) * 0.5;
+          p1 = { x: mx, y: p0.y + 36 };
+          p2 = { x: mx, y: p3.y + 36 };
+        } else if (Math.abs(b1.cx - b2.cx) < 30) {
+          const down = b2.cy > b1.cy;
+          p0 = { x: b1.cx, y: down ? b1.y + b1.h : b1.y };
+          p3 = { x: b2.cx, y: down ? b2.y : b2.y + b2.h };
+          const my = (p0.y + p3.y) * 0.5;
+          p1 = { x: p0.x + 16, y: my };
+          p2 = { x: p3.x + 16, y: my };
+        } else {
+          const right = b2.cx > b1.cx;
+          p0 = { x: right ? b1.x + b1.w : b1.x, y: b1.cy };
+          p3 = { x: right ? b2.x : b2.x + b2.w, y: b2.cy };
+          const mx = (p0.x + p3.x) * 0.5;
+          p1 = { x: mx, y: p0.y };
+          p2 = { x: mx, y: p3.y };
+        }
+
+        return { p0, p1, p2, p3 };
+      }
+
+      function sampleCubic(t, p0, p1, p2, p3) {
+        const u = 1 - t;
+        return {
+          x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
+          y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y
+        };
+      }
+
+      function roundRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function emitToken(edge) {
+        if (!edge) return;
+        state.particles.push({
+          edgeId: edge.id,
+          t: 0,
+          spd: 0.48 + Math.random() * 0.32,
+          color: EDGE_COLORS[edge.type] || '#38bdf8',
+          rad: edge.type === 'risk' ? 4.6 : 3.2
+        });
+      }
+
+      function updateSim(dt) {
+        if (!state.running) return;
+        const isBlocked = Boolean(state.incident && state.blockingMode);
+        const step = dt * state.speed * (isBlocked ? 0.25 : 1.0);
+        state.simElapsedSec += dt * state.speed;
+        state.spawnAcc += step;
+        state.sampleAcc += step;
+
+        // Auto-resolve escalated incidents in Relaxed or Prudent mode so demos run smoothly
+        if (state.incident && state.governanceMode !== 'manual') {
+          state.autoDecisionAcc += dt * state.speed;
+          if (state.autoDecisionAcc >= 1.6) {
+            state.autoDecisionAcc = 0;
+            if (state.governanceMode === 'relaxed') {
+              resolveApprove('【宽松模式·自动放行】系统按默认宽松策略自动放行并恢复推进');
+            } else if (state.governanceMode === 'prudent') {
+              resolveTighten('【谨慎模式·自动收紧】系统按审慎风控策略自动收紧授权并处置');
+            }
+          }
+        } else {
+          state.autoDecisionAcc = 0;
+        }
+
+        stepEventEngine(step);
+
+        if (state.sampleAcc >= 1.6) {
+          state.sampleAcc = 0;
+          recalcMetrics(!isBlocked);
+        }
+
+        if (state.spawnAcc >= 0.3) {
+          state.spawnAcc = 0;
+          const edges = state.model.edges;
+          if (edges.length > 0 && state.particles.length < 110) {
+            const inputs = edges.filter(e => findNode(e.from)?.zone === 'input');
+            const pool = inputs.length ? inputs : edges;
+            emitToken(pool[Math.floor(Math.random() * pool.length)]);
+
+            if (state.incident) {
+              const risks = edges.filter(e => e.type === 'risk');
+              if (risks.length) emitToken(risks[0]);
+            }
+          }
+        }
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          const curEdge = state.model.edges.find(e => e.id === pt.edgeId);
+          // 在关键卡点阻滞模式下，阻滞下游产出与自治推进粒子（保留风险升级粒子）
+          if (isBlocked && curEdge && curEdge.type !== 'risk') {
+            if (curEdge.type === 'output' || findNode(curEdge.to)?.zone === 'output') {
+              continue;
+            }
+          }
+          pt.t += pt.spd * step;
+          if (pt.t >= 1) {
+            state.particles.splice(i, 1);
+            if (curEdge) {
+              if (isBlocked && curEdge.type !== 'risk' && findNode(curEdge.to)?.zone === 'agent') {
+                continue;
+              }
+              const nexts = state.model.edges.filter(e => e.from === curEdge.to && e.type !== 'risk');
+              if (nexts.length && state.particles.length < 120) {
+                emitToken(nexts[Math.floor(Math.random() * nexts.length)]);
+              }
+              if (curEdge.type === 'output' && Math.random() < 0.07) {
+                const m = state.metrics;
+                pushLog('闭环回流', `交付完成 · 月营收 ¥${(m.revWan || 0).toFixed(1)}万 / 净利 ¥${(m.profitWan || 0).toFixed(1)}万`, '#eab308');
+              }
+            }
+          }
+        }
+      }
+
+      function renderSim(ts) {
+        if (!state.lastTime) state.lastTime = ts;
+        const dt = Math.min(0.05, (ts - state.lastTime) / 1000);
+        state.lastTime = ts;
+
+        updateSim(dt);
+
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const rect = canvasHost.getBoundingClientRect();
+        const w = Math.floor(rect.width);
+        const h = Math.floor(rect.height);
+
+        if (w > 0 && h > 0) {
+          if (simCanvas.width !== w * dpr || simCanvas.height !== h * dpr) {
+            simCanvas.width = w * dpr;
+            simCanvas.height = h * dpr;
+          }
+
+          simCtx.save();
+          simCtx.scale(dpr, dpr);
+          simCtx.clearRect(0, 0, w, h);
+
+          // 4-Zone subtle columns
+          const colW = w / 4;
+          const cols = [
+            { x: 0, label: '① 投入端 (资金/原料/主权)', bg: 'rgba(245,158,11,0.03)', fg: '#fbbf24' },
+            { x: colW, label: '② 本体中枢 (Ontology 规则)', bg: 'rgba(6,182,212,0.03)', fg: '#38bdf8' },
+            { x: colW * 2, label: '③ AI 自治执行 (7×24)', bg: 'rgba(16,185,129,0.03)', fg: '#34d399' },
+            { x: colW * 3, label: '④ 产出端 (产品/营收/利润)', bg: 'rgba(234,179,8,0.035)', fg: '#fde047' }
+          ];
+
+          cols.forEach((c, idx) => {
+            simCtx.fillStyle = c.bg;
+            simCtx.fillRect(c.x, 0, colW, h);
+            if (idx > 0) {
+              simCtx.save();
+              simCtx.setLineDash([4, 5]);
+              simCtx.strokeStyle = 'rgba(71, 85, 105, 0.35)';
+              simCtx.beginPath();
+              simCtx.moveTo(c.x, 8);
+              simCtx.lineTo(c.x, h - 8);
+              simCtx.stroke();
+              simCtx.restore();
+            }
+            simCtx.font = '700 10.5px sans-serif';
+            simCtx.fillStyle = c.fg;
+            simCtx.textAlign = 'center';
+            simCtx.fillText(c.label, c.x + colW * 0.5, 17);
+          });
+
+          // Edges
+          state.model.edges.forEach(edge => {
+            const bez = getEdgeBezier(edge, w, h);
+            if (!bez) return;
+            const active = state.selectedId && (edge.from === state.selectedId || edge.to === state.selectedId);
+            const col = EDGE_COLORS[edge.type] || '#64748b';
+
+            simCtx.beginPath();
+            simCtx.moveTo(bez.p0.x, bez.p0.y);
+            simCtx.bezierCurveTo(bez.p1.x, bez.p1.y, bez.p2.x, bez.p2.y, bez.p3.x, bez.p3.y);
+            simCtx.strokeStyle = active ? col : `${col}5c`;
+            simCtx.lineWidth = active ? 2.1 : 1.3;
+
+            const isLoop = edge.type === 'risk' || (findNode(edge.from)?.zone === 'output' && findNode(edge.to)?.zone === 'input');
+            simCtx.setLineDash(isLoop ? [5, 4] : []);
+            simCtx.stroke();
+            simCtx.setLineDash([]);
+
+            if ((active || w > 820) && edge.label) {
+              const mid = sampleCubic(0.5, bez.p0, bez.p1, bez.p2, bez.p3);
+              simCtx.font = '9px sans-serif';
+              const tw = simCtx.measureText(edge.label).width;
+              simCtx.fillStyle = 'rgba(8, 12, 20, 0.85)';
+              simCtx.fillRect(mid.x - tw / 2 - 3, mid.y - 6, tw + 6, 12);
+              simCtx.fillStyle = active ? '#f8fafc' : 'rgba(148, 163, 184, 0.72)';
+              simCtx.textAlign = 'center';
+              simCtx.textBaseline = 'middle';
+              simCtx.fillText(edge.label, mid.x, mid.y);
+            }
+          });
+
+          // Particles
+          state.particles.forEach(pt => {
+            const edge = state.model.edges.find(e => e.id === pt.edgeId);
+            if (!edge) return;
+            const bez = getEdgeBezier(edge, w, h);
+            if (!bez) return;
+            const pos = sampleCubic(pt.t, bez.p0, bez.p1, bez.p2, bez.p3);
+
+            simCtx.beginPath();
+            simCtx.arc(pos.x, pos.y, pt.rad * 2.1, 0, Math.PI * 2);
+            simCtx.fillStyle = pt.color + '30';
+            simCtx.fill();
+
+            simCtx.beginPath();
+            simCtx.arc(pos.x, pos.y, pt.rad, 0, Math.PI * 2);
+            simCtx.fillStyle = pt.color;
+            simCtx.fill();
+          });
+
+          // Nodes
+          state.model.nodes.forEach(node => {
+            const b = getNodeBox(node, w, h);
+            const zCol = (ZONES[node.zone] && ZONES[node.zone].color) || '#38bdf8';
+            const sel = state.selectedId === node.id;
+            const hov = state.hoveredId === node.id;
+
+            simCtx.save();
+            if (sel || hov) {
+              simCtx.shadowColor = zCol;
+              simCtx.shadowBlur = 15;
+            } else {
+              simCtx.shadowColor = 'rgba(0,0,0,0.5)';
+              simCtx.shadowBlur = 7;
+            }
+
+            roundRectPath(simCtx, b.x, b.y, b.w, b.h, 9);
+            simCtx.fillStyle = sel ? '#16233d' : '#0e1627';
+            simCtx.fill();
+
+            simCtx.lineWidth = sel ? 2 : 1.15;
+            simCtx.strokeStyle = sel || hov ? zCol : 'rgba(71, 85, 105, 0.65)';
+            simCtx.stroke();
+            simCtx.shadowBlur = 0;
+
+            roundRectPath(simCtx, b.x + 5, b.y + 8, 3, b.h - 16, 2);
+            simCtx.fillStyle = zCol;
+            simCtx.fill();
+
+            simCtx.fillStyle = '#f8fafc';
+            simCtx.font = `700 ${Math.round(10.8 * b.s)}px sans-serif`;
+            simCtx.textAlign = 'left';
+            simCtx.textBaseline = 'top';
+            simCtx.fillText(node.name, b.x + 12, b.y + 7 * b.s, b.w - 18);
+
+            simCtx.fillStyle = '#94a3b8';
+            simCtx.font = `${Math.round(9.2 * b.s)}px sans-serif`;
+            simCtx.fillText(node.sub || '', b.x + 12, b.y + 22 * b.s, b.w - 18);
+
+            let badge = `杠杆 ${Number(node.multiplier || 1).toFixed(1)}x`;
+            if (node.zone === 'input' && Number(node.cost) > 0) {
+              badge = `投入 ¥${Number(node.cost).toFixed(1)}万`;
+            } else if (node.zone === 'output') {
+              const m = state.metrics;
+              if (node.id.includes('rev') || node.id === 'm_o2') badge = `¥${(m.revWan || 0).toFixed(1)}万/月`;
+              else if (node.id.includes('ltv') || node.id === 'm_o3') badge = `净利 ¥${(m.profitWan || 0).toFixed(1)}万`;
+              else badge = `${(m.orders || 0).toLocaleString()}单/月`;
+            }
+
+            simCtx.font = `600 ${Math.round(8.2 * b.s)}px monospace`;
+            const bw = simCtx.measureText(badge).width + 8;
+            roundRectPath(simCtx, b.x + b.w - bw - 6, b.y + b.h - 14.5 * b.s, bw, 11.5 * b.s, 4);
+            simCtx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+            simCtx.fill();
+            simCtx.fillStyle = zCol;
+            simCtx.fillText(badge, b.x + b.w - bw - 2, b.y + b.h - 13 * b.s);
+
+            simCtx.restore();
+          });
+
+          simCtx.restore();
+        }
+
+        requestAnimationFrame(renderSim);
+      }
+
+      // --- 4. Canvas Interaction (Drag & Click) ---
+      function pickNode(clientX, clientY) {
+        const rect = canvasHost.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        for (let i = state.model.nodes.length - 1; i >= 0; i--) {
+          const n = state.model.nodes[i];
+          const b = getNodeBox(n, rect.width, rect.height);
+          if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
+            return { node: n, box: b, mx: x, my: y, w: rect.width, h: rect.height };
+          }
+        }
+        return null;
+      }
+
+      simCanvas.addEventListener('mousedown', (e) => {
+        const hit = pickNode(e.clientX, e.clientY);
+        if (hit) {
+          state.draggingId = hit.node.id;
+          state.dragOffset = { x: hit.mx - hit.box.cx, y: hit.my - hit.box.cy };
+          openPopover(hit.node);
+        } else {
+          state.selectedId = null;
+          document.getElementById('nodePopover').classList.remove('show');
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (state.draggingId) {
+          const rect = canvasHost.getBoundingClientRect();
+          const n = findNode(state.draggingId);
+          if (n && rect.width > 0 && rect.height > 0) {
+            const nx = (e.clientX - rect.left - state.dragOffset.x) / rect.width;
+            const ny = (e.clientY - rect.top - state.dragOffset.y) / rect.height;
+            n.nx = Math.max(0.06, Math.min(0.94, nx));
+            n.ny = Math.max(0.09, Math.min(0.91, ny));
+          }
+          return;
+        }
+        const hit = pickNode(e.clientX, e.clientY);
+        state.hoveredId = hit ? hit.node.id : null;
+        simCanvas.style.cursor = hit ? 'grab' : 'default';
+      });
+
+      window.addEventListener('mouseup', () => {
+        state.draggingId = null;
+      });
+
+      function openPopover(node) {
+        state.selectedId = node.id;
+        const zm = ZONES[node.zone] || ZONES.input;
+        const tag = document.getElementById('popZoneTag');
+        tag.textContent = zm.label;
+        tag.style.color = zm.color;
+        tag.style.background = zm.color + '1f';
+        document.getElementById('popName').textContent = node.name;
+        document.getElementById('popMeta').textContent =
+          `固定投入: ¥${Number(node.cost || 0).toFixed(1)}万/月 · 杠杆: ${Number(node.multiplier || 1).toFixed(1)}x`;
+        document.getElementById('popDesc').textContent = node.desc || node.sub || '';
+        document.getElementById('nodePopover').classList.add('show');
+      }
+
+      document.getElementById('btnPopClose').addEventListener('click', () => {
+        state.selectedId = null;
+        document.getElementById('nodePopover').classList.remove('show');
+      });
+
+      document.getElementById('btnPopEdit').addEventListener('click', () => {
+        const node = findNode(state.selectedId);
+        showDrawer('pNodes');
+        if (node) fillNodeEditor(node);
+      });
+
+      // --- 5. Configurator Drawer ---
+      const drawerOverlay = document.getElementById('drawerOverlay');
+
+      function showDrawer(tabName = 'pEcon') {
+        refreshDrawer();
+        selectTab(tabName);
+        drawerOverlay.classList.add('open');
+      }
+
+      function hideDrawer() {
+        drawerOverlay.classList.remove('open');
+      }
+
+      function selectTab(tabName) {
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+        document.querySelectorAll('.tab-section').forEach(s => s.classList.toggle('active', s.id === tabName));
+        if (tabName === 'pJson') {
+          document.getElementById('jsonBox').value = JSON.stringify(state.model, null, 2);
+        }
+      }
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => selectTab(btn.dataset.tab));
+      });
+      document.getElementById('btnOpenDrawer').addEventListener('click', () => showDrawer('pEcon'));
+      document.getElementById('btnCloseDrawer').addEventListener('click', hideDrawer);
+      drawerOverlay.addEventListener('click', (e) => {
+        if (e.target === drawerOverlay) hideDrawer();
+      });
+
+      function refreshDrawer() {
+        const eco = state.model.economics;
+        document.getElementById('fName').value = state.model.name;
+        document.getElementById('fCash').value = eco.initialCash;
+        document.getElementById('fPrice').value = eco.unitPrice;
+        document.getElementById('fCogs').value = eco.unitCogs;
+        document.getElementById('fAi').value = eco.aiBudget;
+        document.getElementById('fPayroll').value = eco.payroll;
+        document.getElementById('fDemand').value = eco.baseDemand;
+        document.getElementById('fHeadcount').value = eco.headcount;
+
+        const nCont = document.getElementById('drawerNodeContainer');
+        document.getElementById('drawerNodeNum').textContent = state.model.nodes.length;
+        nCont.innerHTML = '';
+
+        state.model.nodes.forEach(n => {
+          const zm = ZONES[n.zone] || ZONES.input;
+          const row = document.createElement('div');
+          row.className = 'list-card';
+          row.innerHTML = `
+            <div style="min-width:0;">
+              <div style="font-size:12px;font-weight:700;color:#f8fafc;">
+                <span class="dot" style="background:${zm.color};margin-right:5px;"></span>${n.name}
+                <span class="mono" style="font-size:10px;color:${zm.color};font-weight:500;">[${zm.label}]</span>
+              </div>
+              <div style="font-size:10px;color:#94a3b8;">投入 ¥${Number(n.cost || 0).toFixed(1)}万 · 杠杆 ${Number(n.multiplier || 1).toFixed(1)}x</div>
+            </div>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <button class="btn btn-ghost ed-n" data-id="${n.id}" style="padding:4px 8px;font-size:11px;">编辑</button>
+              <button class="btn btn-ghost del-n" data-id="${n.id}" style="padding:4px 8px;font-size:11px;color:#f87171;">删除</button>
+            </div>
+          `;
+          nCont.appendChild(row);
+        });
+
+        nCont.querySelectorAll('.ed-n').forEach(b => b.addEventListener('click', () => {
+          const nd = findNode(b.dataset.id);
+          if (nd) fillNodeEditor(nd);
+        }));
+
+        nCont.querySelectorAll('.del-n').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.id;
+          state.model.nodes = state.model.nodes.filter(n => n.id !== id);
+          state.model.edges = state.model.edges.filter(e => e.from !== id && e.to !== id);
+          if (state.selectedId === id) {
+            state.selectedId = null;
+            document.getElementById('nodePopover').classList.remove('show');
+          }
+          refreshDrawer();
+          recalcMetrics(false);
+          toast('已删除节点');
+        }));
+
+        const selFrom = document.getElementById('fEdgeFrom');
+        const selTo = document.getElementById('fEdgeTo');
+        selFrom.innerHTML = '';
+        selTo.innerHTML = '';
+        state.model.nodes.forEach(n => {
+          const o1 = document.createElement('option');
+          o1.value = n.id;
+          o1.textContent = `${n.name} (${ZONES[n.zone]?.label || ''})`;
+          selFrom.appendChild(o1);
+          selTo.appendChild(o1.cloneNode(true));
+        });
+        if (state.model.nodes.length > 1) selTo.selectedIndex = 1;
+
+        const eCont = document.getElementById('drawerEdgeContainer');
+        document.getElementById('drawerEdgeNum').textContent = state.model.edges.length;
+        eCont.innerHTML = '';
+
+        state.model.edges.forEach(e => {
+          const n1 = findNode(e.from);
+          const n2 = findNode(e.to);
+          const col = EDGE_COLORS[e.type] || '#38bdf8';
+          const row = document.createElement('div');
+          row.className = 'list-card';
+          row.innerHTML = `
+            <div>
+              <div style="font-size:11.5px;font-weight:600;color:#f1f5f9;">
+                <span style="color:${col};">●</span> ${n1 ? n1.name : e.from} → ${n2 ? n2.name : e.to}
+              </div>
+              <div style="font-size:10px;color:#94a3b8;">标签: ${e.label || '传导'}</div>
+            </div>
+            <button class="btn btn-ghost del-e" data-id="${e.id}" style="padding:4px 8px;font-size:11px;color:#f87171;">移除</button>
+          `;
+          eCont.appendChild(row);
+        });
+
+        eCont.querySelectorAll('.del-e').forEach(b => b.addEventListener('click', () => {
+          state.model.edges = state.model.edges.filter(e => e.id !== b.dataset.id);
+          refreshDrawer();
+          recalcMetrics(false);
+          toast('已移除连线');
+        }));
+
+        // Refresh Tab 4: Dual-Layer Event Engine
+        const evCfg = ensureEventConfig();
+        document.getElementById('fEvTriggerMode').value = evCfg.triggerMode || 'hybrid';
+        document.getElementById('fEvMarketScale').value = evCfg.marketScale ?? 1.0;
+        document.getElementById('fEvRhythmSec').value = evCfg.rhythmSec ?? 8;
+        document.getElementById('fEvOrderJitter').value = evCfg.orderJitter ?? 0.35;
+
+        const evCont = document.getElementById('drawerEventContainer');
+        const evRules = evCfg.rules || [];
+        document.getElementById('drawerEventNum').textContent = evRules.length;
+        evCont.innerHTML = '';
+
+        evRules.forEach(r => {
+          const layerTag = r.layer === 'rule' ? '规则事件' : '实体动作';
+          const layerCol = r.layer === 'rule' ? '#38bdf8' : '#10b981';
+          const row = document.createElement('div');
+          row.className = 'list-card';
+          row.innerHTML = `
+            <div style="min-width:0;">
+              <div style="font-size:11.5px;font-weight:700;color:#f8fafc;">
+                <span class="mono" style="font-size:9.5px;color:${layerCol};">[${layerTag}]</span> ${r.name}
+              </div>
+              <div style="font-size:10px;color:#94a3b8;margin-top:2px;">
+                性质: ${r.nature} · 域: ${r.domain} · 归属: <b style="color:${r.owner === '需人类拍板' ? '#fbbf24' : '#6ee7b7'};">${r.owner}</b> · 权重 ${Number(r.weight || 1).toFixed(1)}
+              </div>
+            </div>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <button class="btn btn-ghost fire-ev" data-id="${r.id}" style="padding:4px 8px;font-size:10.5px;color:#67e8f9;">触发</button>
+              <button class="btn btn-ghost tog-ev" data-id="${r.id}" style="padding:4px 8px;font-size:10.5px;color:${r.enabled !== false ? '#34d399' : '#94a3b8'};">
+                ${r.enabled !== false ? '已启用' : '已停用'}
+              </button>
+            </div>
+          `;
+          evCont.appendChild(row);
+        });
+
+        evCont.querySelectorAll('.fire-ev').forEach(b => b.addEventListener('click', () => {
+          const target = evRules.find(item => item.id === b.dataset.id);
+          if (target) {
+            triggerBusinessEvent(target, '手动触发');
+            recalcMetrics(true);
+            toast(`已触发事件「${target.name}」`);
+          }
+        }));
+
+        evCont.querySelectorAll('.tog-ev').forEach(b => b.addEventListener('click', () => {
+          const target = evRules.find(item => item.id === b.dataset.id);
+          if (target) {
+            target.enabled = target.enabled === false ? true : false;
+            refreshDrawer();
+            toast(`已${target.enabled ? '启用' : '停用'}「${target.name}」`);
+          }
+        }));
+
+        document.getElementById('jsonBox').value = JSON.stringify(state.model, null, 2);
+      }
+
+      document.getElementById('btnSaveEventCfg').addEventListener('click', () => {
+        const evCfg = ensureEventConfig();
+        evCfg.triggerMode = document.getElementById('fEvTriggerMode').value;
+        evCfg.marketScale = Math.max(0.1, Math.min(3.0, parseFloat(document.getElementById('fEvMarketScale').value) || 1.0));
+        evCfg.rhythmSec = Math.max(3, Math.min(30, parseInt(document.getElementById('fEvRhythmSec').value, 10) || 8));
+        evCfg.orderJitter = Math.max(0.05, Math.min(0.95, parseFloat(document.getElementById('fEvOrderJitter').value) || 0.35));
+        pushLog('引擎配置', `事件模式切换为【${evCfg.triggerMode}】，行情倍率 ${evCfg.marketScale}x`, '#38bdf8', { layer: 'rule', nature: '规则监控', domain: '治理主权', owner: 'Agent自治' });
+        toast('已更新双层事件引擎参数');
+      });
+
+      function clearNodeEditor() {
+        document.getElementById('nodeEditorTitle').textContent = '➕ 新增节点';
+        document.getElementById('fNodeId').value = '';
+        document.getElementById('fNodeName').value = '';
+        document.getElementById('fNodeZone').value = 'agent';
+        document.getElementById('fNodeCost').value = '1.5';
+        document.getElementById('fNodeMult').value = '1.25';
+        document.getElementById('fNodeSub').value = '';
+        document.getElementById('fNodeDesc').value = '';
+      }
+
+      function fillNodeEditor(node) {
+        document.getElementById('nodeEditorTitle').textContent = `✏️ 编辑：${node.name}`;
+        document.getElementById('fNodeId').value = node.id;
+        document.getElementById('fNodeName').value = node.name;
+        document.getElementById('fNodeZone').value = node.zone;
+        document.getElementById('fNodeCost').value = node.cost;
+        document.getElementById('fNodeMult').value = node.multiplier;
+        document.getElementById('fNodeSub').value = node.sub || '';
+        document.getElementById('fNodeDesc').value = node.desc || '';
+      }
+
+      document.getElementById('btnClearNodeForm').addEventListener('click', clearNodeEditor);
+
+      document.getElementById('btnSaveEcon').addEventListener('click', () => {
+        state.model.name = document.getElementById('fName').value.trim() || '自定义企业';
+        state.model.economics.initialCash = Math.max(0, parseFloat(document.getElementById('fCash').value) || 0);
+        state.model.economics.unitPrice = Math.max(1, parseFloat(document.getElementById('fPrice').value) || 100);
+        state.model.economics.unitCogs = Math.max(0, parseFloat(document.getElementById('fCogs').value) || 0);
+        state.model.economics.aiBudget = Math.max(0, parseFloat(document.getElementById('fAi').value) || 0);
+        state.model.economics.payroll = Math.max(0, parseFloat(document.getElementById('fPayroll').value) || 0);
+        state.model.economics.baseDemand = Math.max(10, parseInt(document.getElementById('fDemand').value, 10) || 1000);
+        state.model.economics.headcount = Math.max(1, parseInt(document.getElementById('fHeadcount').value, 10) || 1);
+
+        recalcMetrics(true);
+        pushLog('账本更新', '已更新财务单价与算力/人力预算', '#eab308');
+        toast('财务模型已生效');
+      });
+
+      document.getElementById('btnCommitNode').addEventListener('click', () => {
+        const name = document.getElementById('fNodeName').value.trim();
+        if (!name) return toast('请先填写节点名称');
+        const editId = document.getElementById('fNodeId').value;
+        const zone = document.getElementById('fNodeZone').value;
+        const cost = parseFloat(document.getElementById('fNodeCost').value) || 0;
+        const multiplier = parseFloat(document.getElementById('fNodeMult').value) || 1.2;
+        const sub = document.getElementById('fNodeSub').value.trim() || '自定义业务模块';
+        const desc = document.getElementById('fNodeDesc').value.trim() || sub;
+
+        if (editId) {
+          const ex = findNode(editId);
+          if (ex) {
+            if (ex.zone !== zone) ex.nx = ZONES[zone].colX;
+            ex.name = name;
+            ex.zone = zone;
+            ex.cost = cost;
+            ex.multiplier = multiplier;
+            ex.sub = sub;
+            ex.desc = desc;
+            toast(`已更新节点「${name}」`);
+          }
+        } else {
+          const count = state.model.nodes.filter(n => n.zone === zone).length;
+          state.model.nodes.push({
+            id: 'nd_' + Date.now(),
+            zone,
+            name,
+            sub,
+            desc,
+            cost,
+            multiplier,
+            nx: ZONES[zone].colX,
+            ny: Math.min(0.86, 0.18 + count * 0.19)
+          });
+          pushLog('新增节点', `在${ZONES[zone].label}添加【${name}】`, ZONES[zone].color);
+          toast(`已新增节点「${name}」`);
+        }
+
+        clearNodeEditor();
+        refreshDrawer();
+        recalcMetrics(false);
+      });
+
+      document.getElementById('btnCommitEdge').addEventListener('click', () => {
+        const from = document.getElementById('fEdgeFrom').value;
+        const to = document.getElementById('fEdgeTo').value;
+        if (!from || !to || from === to) return toast('请选择两个不同节点');
+        const type = document.getElementById('fEdgeType').value;
+        const label = document.getElementById('fEdgeLabel').value.trim() || '业务传导';
+        state.model.edges.push({ id: 'ed_' + Date.now(), from, to, type, label });
+        document.getElementById('fEdgeLabel').value = '';
+        refreshDrawer();
+        recalcMetrics(false);
+        toast('已添加连线');
+      });
+
+      document.getElementById('btnSyncJson').addEventListener('click', () => {
+        document.getElementById('jsonBox').value = JSON.stringify(state.model, null, 2);
+        toast('已同步最新 JSON');
+      });
+
+      document.getElementById('btnCopyJsonStr').addEventListener('click', () => {
+        const ta = document.getElementById('jsonBox');
+        ta.select();
+        try {
+          document.execCommand('copy');
+          toast('已复制 JSON 到剪贴板');
+        } catch (err) {
+          toast('请手动复制文本框内容');
+        }
+      });
+
+      document.getElementById('btnApplyJsonStr').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(document.getElementById('jsonBox').value);
+          if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges) || !parsed.economics) {
+            throw new Error('缺少 nodes / edges / economics');
+          }
+          state.model = parsed;
+          state.particles = [];
+          state.incident = null;
+          document.getElementById('incidentBox').classList.remove('show');
+          refreshDrawer();
+          recalcMetrics(true);
+          toast('已加载自定义企业 JSON');
+        } catch (err) {
+          toast('JSON 校验失败：' + err.message);
+        }
+      });
+
+      // --- 6. Presets, Sliders, Stress & Transport ---
+      function applyPreset(key) {
+        if (!PRESETS[key]) return;
+        state.presetKey = key;
+        state.model = deepClone(PRESETS[key]);
+        if (!state.model.eventConfig) {
+          state.model.eventConfig = { triggerMode: 'hybrid', marketScale: 1.0, rhythmSec: 8, orderJitter: 0.35, rules: deepClone(DEFAULT_EVENT_RULES) };
+        }
+        state.cumCashDelta = 0;
+        state.cumRevenueWan = 0;
+        state.cumCostWan = 0;
+        state.cumProfitWan = 0;
+        state.cumOrders = 0;
+        state.simElapsedSec = 0;
+        state.runtimeMods = { demandMult: 1.0, priceMult: 1.0, cogsMult: 1.0 };
+        state.rhythmAcc = 0;
+        state.randomEvAcc = 0;
+        state.incident = null;
+        state.selectedId = null;
+        state.particles = [];
+        document.getElementById('nodePopover').classList.remove('show');
+        document.getElementById('incidentBox').classList.remove('show');
+
+        document.querySelectorAll('.preset-item').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.preset === key);
+        });
+
+        recalcMetrics(false);
+        const s = makeInitialSeries(state.metrics.revWan, state.metrics.profitWan, state.metrics.costWan);
+        state.seriesRev = s.rev;
+        state.seriesProf = s.prof;
+        state.seriesCost = s.cost;
+        drawBoundedTrendChart();
+
+        pushLog('切换原型', `已载入【${state.model.name}】`, '#38bdf8');
+      }
+
+      document.querySelectorAll('.preset-item').forEach(btn => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+      });
+
+      document.getElementById('slSupply').addEventListener('input', (e) => {
+        state.model.levers.supply = parseInt(e.target.value, 10);
+        if (state.incident === 'supply' && state.model.levers.supply >= 82) {
+          clearIncident('物理供应链已恢复安全保障');
+        }
+        recalcMetrics(false);
+      });
+
+      document.getElementById('slBrand').addEventListener('input', (e) => {
+        state.model.levers.brand = parseInt(e.target.value, 10);
+        if (state.incident === 'price' && state.model.levers.brand >= 85) {
+          clearIncident('品牌审美与产品差异化重塑完成');
+        }
+        recalcMetrics(false);
+      });
+
+      document.getElementById('slTrust').addEventListener('input', (e) => {
+        state.model.levers.trust = parseInt(e.target.value, 10);
+        recalcMetrics(false);
+      });
+
+      document.getElementById('slDoa').addEventListener('input', (e) => {
+        state.model.levers.doa = parseInt(e.target.value, 10);
+        recalcMetrics(false);
+      });
+
+      function startIncident(kind, title, desc) {
+        state.incident = kind;
+        state.blockedZone = kind;
+        state.autoDecisionAcc = 0;
+        const modeHint = state.governanceMode === 'relaxed'
+          ? '【宽松模式：即将自动放行】'
+          : (state.governanceMode === 'prudent'
+            ? '【谨慎模式：即将自动收紧授权】'
+            : (state.blockingMode ? '【卡点阻滞中：下游推进已挂起，等待老板拍板】' : '【非阻滞挂起：沙盘降级运行中】'));
+        document.getElementById('incidentTitle').textContent = title;
+        document.getElementById('incidentDesc').textContent = `${desc} ${modeHint}`;
+        document.getElementById('incidentBox').classList.add('show');
+        if (kind === 'supply') state.model.levers.supply = Math.max(25, state.model.levers.supply - 40);
+        if (kind === 'price') state.model.levers.brand = Math.max(30, state.model.levers.brand - 36);
+        recalcMetrics(true);
+        pushLog('压力演练', `${title} · ${modeHint}`, '#ef4444', { layer: 'rule', nature: '规则监控', domain: '治理主权', owner: '需人类拍板' });
+      }
+
+      function clearIncident(msg) {
+        state.incident = null;
+        state.blockedZone = null;
+        state.autoDecisionAcc = 0;
+        document.getElementById('incidentBox').classList.remove('show');
+        recalcMetrics(true);
+        if (msg) {
+          pushLog('闭环恢复', msg, '#10b981', { layer: 'action', nature: '规则监控', domain: '治理主权', owner: '需人类拍板' });
+          toast(msg);
+        }
+      }
+
+      function resolveApprove(customMsg) {
+        if (state.incident === 'supply') state.model.levers.supply = 88;
+        if (state.incident === 'price') state.model.levers.brand = 92;
+        if (state.governanceMode === 'relaxed') {
+          state.model.levers.doa = Math.min(98, state.model.levers.doa + 3);
+        }
+        clearIncident(customMsg || '老板已完成拍板处置，企业闭环恢复稳态');
+      }
+
+      function resolveTighten(customMsg) {
+        state.model.levers.doa = Math.max(40, state.model.levers.doa - 12);
+        clearIncident(customMsg || '老板已驳回请求并收紧 Agent 授权红线');
+      }
+
+      function setGovernanceMode(mode) {
+        state.governanceMode = mode;
+        state.autoDecisionAcc = 0;
+        document.querySelectorAll('[data-gov]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.gov === mode);
+        });
+        if (mode === 'relaxed') {
+          toast('已切换【宽松模式】：异常升级将自动放行');
+          if (state.incident) resolveApprove('【宽松模式·立即放行】已自动放行当前挂起异常');
+        } else if (mode === 'prudent') {
+          toast('已切换【谨慎模式】：异常升级将自动收紧授权');
+          if (state.incident) resolveTighten('【谨慎模式·立即收紧】已自动收紧授权并处置当前异常');
+        } else {
+          toast('已切换【人工拍板】：异常升级需手动决策');
+        }
+      }
+
+      document.querySelectorAll('[data-gov]').forEach(btn => {
+        btn.addEventListener('click', () => setGovernanceMode(btn.dataset.gov));
+      });
+
+      const chkBlockingModeEl = document.getElementById('chkBlockingMode');
+      if (chkBlockingModeEl) {
+        chkBlockingModeEl.checked = state.blockingMode;
+        chkBlockingModeEl.addEventListener('change', (e) => {
+          state.blockingMode = Boolean(e.target.checked);
+          toast(state.blockingMode ? '已开启：关键卡点阻滞下游推进' : '已切换：异常非阻滞挂起运行');
+        });
+      }
+
+      document.getElementById('trigPrice').addEventListener('click', () => {
+        startIncident('price', '⚔️ 同行 AI 同质化价格战', '客单价承压，需老板重新注入品牌审美与产品差异化。');
+      });
+
+      document.getElementById('trigCompliance').addEventListener('click', () => {
+        startIncident('compliance', '🚨 大额资金 / 合规红线熔断', '本体护栏拦截超限动作，等待具备法人责任的老板拍板。');
+      });
+
+      document.getElementById('btnResolveApprove').addEventListener('click', () => {
+        resolveApprove();
+      });
+
+      document.getElementById('btnResolveTighten').addEventListener('click', () => {
+        resolveTighten();
+      });
+
+      document.getElementById('btnTogglePlay').addEventListener('click', (e) => {
+        state.running = !state.running;
+        e.currentTarget.classList.toggle('paused', !state.running);
+        document.getElementById('playIcon').textContent = state.running ? '❚❚' : '▶';
+        document.getElementById('playText').textContent = state.running ? '运行中' : '已暂停';
+      });
+
+      document.querySelectorAll('.btn-mini[data-spd]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.speed = parseInt(btn.dataset.spd, 10);
+          document.querySelectorAll('.btn-mini[data-spd]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+
+      document.getElementById('btnResetAll').addEventListener('click', () => {
+        applyPreset(state.presetKey);
+        toast('已重置沙盘');
+      });
+
+      document.getElementById('btnExportPng').addEventListener('click', () => {
+        try {
+          const a = document.createElement('a');
+          a.download = `AI原生企业闭环沙盘_${state.model.name}.png`;
+          a.href = simCanvas.toDataURL('image/png');
+          a.click();
+          toast('已导出当前闭环拓扑图');
+        } catch (err) {
+          toast('导出失败');
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        drawBoundedTrendChart();
+      });
+
+      window.onload = function () {
+        applyPreset('opc');
+        state.model.edges.slice(0, 7).forEach(ed => {
+          emitToken(ed);
+          state.particles[state.particles.length - 1].t = Math.random() * 0.75;
+        });
+        pushLog('引擎启动', 'v3.0 双层事件引擎已就绪：规则事件 × 实体动作事件闭环驱动', '#38bdf8', { layer: 'rule', nature: '计划节律', domain: '治理主权', owner: 'Agent自治' });
+        requestAnimationFrame(renderSim);
+      };
+    })();
+  </script>
+</body>
+</html>
